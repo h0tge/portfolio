@@ -1,0 +1,212 @@
+---
+// Caso de estudio de Grupo Lual.
+// Misma dirección de arte que Mercados Galegos: la raíz lleva también la clase .mg y reutiliza sus ventanas, su móvil, su rejilla y su movimiento
+// (los estilos de MercadosGalegos.astro son globales y viajan con Caso.astro). Aquí solo va lo propio, bajo .gl.
+import Ventana from './Ventana.astro';
+const { t: T = 'h1', h: H = 'h2', name } = Astro.props;
+const page = T === 'h1';
+const img = '/img/casos/grupo-lual/';
+const web = 'https://grupolual.es/';
+const xl = (n, height = 768) => ({ srcset: `${img}${n}.webp 1216w, ${img}${n}-xl.webp 2400w`, src: `${img}${n}.webp`, width: 1216, height });
+const portada = { srcset: `${img}portada.webp 1216w, ${img}portada-xl.webp 2400w`, src: img + 'portada.webp', width: 1216, height: 768 };
+const lazy = (s) => ({ loading: 'lazy', decoding: 'async', sizes: `auto, ${s}` });
+const hero = page ? { fetchpriority: 'high', decoding: 'async', sizes: '(min-width: 900px) 62vw, 80vw' } : lazy('(min-width: 900px) 62vw, 80vw');
+const negocios = [
+	['taller', 'Taller', 'Página del taller: «Taller de mecánica, chapa y pintura en Melide y Palas de Rei», con los botones Pedir cita, Llamar y WhatsApp y fotos de mecánica, chapa y pintura.'],
+	['coches', 'Coches de ocasión', 'Página de coches de ocasión: «Coches de ocasión revisados en nuestros talleres de Melide y Palas de Rei», con la exposición de coches y los enlaces a Wallapop, AutoScout24 y Milanuncios.'],
+	['desguace', 'Desguace', 'Página del desguace: «Desguace autorizado y recambios usados en Melide», con una foto de coches apilados y los botones Llamar y WhatsApp.'],
+	['alquiler', 'Alquiler', 'Página de alquiler: «Alquiler de turismos y furgonetas, también de 9 plazas, en Melide y Palas de Rei», con una foto aérea de furgonetas aparcadas.'],
+];
+---
+<div class="mg gl">
+<section class="mg-hero">
+	<div class="mg-txt">
+		<T class="caso-t">{name}</T>
+		<p class="lead">Grupo Lual es la web de un grupo de automoción de Melide y Palas de Rei: taller, coches de ocasión, desguace y alquiler, en dos sedes. Me la encargaron en mis prácticas en Codebit y ya está publicada en <a href="https://grupolual.es">grupolual.es</a>.</p>
+		<ul class="cap-d">
+			<li><b>4</b> negocios en una web</li>
+			<li><b>2</b> sedes, Melide y Palas de Rei</li>
+			<li><b>10</b> páginas</li>
+			<li>PHP, sin librerías de JavaScript</li>
+		</ul>
+	</div>
+	<div class="mg-stage" aria-hidden="true">
+		<div class="w1"><Ventana url={web} title={name} off><img {...portada} {...hero} alt="" /></Ventana></div>
+		<div class="w2"><Ventana url={web + 'taller'} title={name}><img src={img + 'servicios.webp'} width="960" height="606" loading="lazy" decoding="async" alt="" /></Ventana></div>
+		<div class="p1"><Ventana movil><img src={img + 'portada-movil.webp'} width="576" height="990" decoding="async" alt="" /></Ventana></div>
+	</div>
+</section>
+
+<section class="cap r c-enc">
+	<div class="cap-x">
+		<H>El encargo</H>
+		<p>El grupo lleva en el sector desde 1978 y tiene cuatro negocios entre Melide y Palas de Rei: un taller de mecánica, chapa y pintura, la compraventa de coches de ocasión, un desguace que vende recambios y el alquiler de turismos y furgonetas. Quien entra en la web viene a por una sola de esas cosas, y casi siempre es de la zona.</p>
+		<p>Me lo encargaron en las prácticas. La primera versión la hice en Astro, pero en la empresa trabajamos en PHP, así que la pasé a PHP y comparé el texto página a página con la anterior para no perder nada por el camino. Y la regla de siempre: ningún dato inventado.</p>
+	</div>
+	<ul class="cap-d">
+		<li>Desde <b>1978</b> en el sector</li>
+		<li>Primero en Astro, después en PHP</li>
+	</ul>
+	<div class="mg-st">
+		<figure>
+			<Ventana url={web + 'sobre-nosotros'} title={`Sobre Lual · ${name}`}><img {...xl('sobre', 555)} {...lazy('(min-width: 900px) 56vw, 90vw')} alt="La página «Sobre Lual», sección «Lo que hacemos»: los cuatro negocios en una lista, cada uno con su línea y una flecha a su página: Taller, «Mecánica, chapa y pintura para todas las marcas»; Compraventa, «Coches revisados en nuestro taller»; Desguace, «Centro autorizado: piezas usadas con garantía, bajas y grúa 24 horas»; y Alquiler, «Turismos, furgonetas de todos los tamaños y furgonetas de 9 plazas»." /></Ventana>
+			<figcaption>Los cuatro negocios, en «Sobre Lual».</figcaption>
+		</figure>
+	</div>
+</section>
+
+<section class="cap c-neg">
+	<div class="cap-x">
+		<H>Una puerta para cada negocio</H>
+		<p>La portada no intenta contarlo todo. Arriba, las dos sedes; debajo, los cuatro negocios en una lista, y cada uno lleva a su página. Todas empiezan igual: qué se hace, dónde, y los botones para llamar o escribir por WhatsApp al teléfono de ese negocio, no a una centralita. El taller, además, tiene «Pedir cita».</p>
+		<p>En el móvil, la portada la ordené según un boceto que me pasó la clienta: la foto arriba y el texto debajo.</p>
+	</div>
+	<ul class="cap-d">
+		<li><b>4</b> páginas de negocio, cada una con su teléfono</li>
+	</ul>
+	<div class="gl-neg">
+		{negocios.map(([f, t, alt], i) => <figure style={`--i:${i}`}><Ventana url={web + (f === 'coches' ? 'coches-de-ocasion' : f)} title={`${t} · ${name}`} off={i < 3}><img src={`${img}${f}.webp`} width="960" height="606" {...lazy('(min-width: 900px) 40vw, 90vw')} alt={alt} /></Ventana></figure>)}
+	</div>
+</section>
+
+<section class="cap r c-dato">
+	<div class="cap-x">
+		<H>Un dato, un sitio</H>
+		<p>Una empresa así tiene muchos teléfonos: uno por negocio y sede, más los de WhatsApp. Si cada página los escribe a mano, el día que cambia uno la web acaba diciendo dos cosas distintas.</p>
+		<p>Por eso el nombre, las sedes, los teléfonos, los horarios y los correos se escriben una sola vez, en un fichero. De ahí los leen la cabecera, el pie, las fichas de las sedes, los datos para buscadores y los formularios, que eligen a quién va cada mensaje en el servidor y no en el navegador. Las direcciones también van limpias: <code>/taller</code>, sin <code>.php</code>, y las antiguas redirigen a la nueva.</p>
+	</div>
+	<ul class="cap-d">
+		<li>Cada número, escrito <b>1</b> vez</li>
+		<li>Direcciones sin <code>.php</code></li>
+	</ul>
+	<div class="gl-dato" role="img" aria-label="Esquema: un solo fichero con los datos de la empresa alimenta la cabecera, el pie, las fichas de las sedes, los datos para buscadores y los formularios.">
+		<div class="gl-src" aria-hidden="true"><b>datos de la empresa</b><span>nombre · sedes · teléfonos · horarios · correos</span></div>
+		<ul aria-hidden="true">
+			<li>cabecera</li>
+			<li>pie</li>
+			<li>fichas de las sedes</li>
+			<li>datos para buscadores</li>
+			<li>formularios</li>
+		</ul>
+	</div>
+</section>
+
+<section class="cap c-zona">
+	<div class="cap-x">
+		<H>Que lo encuentre alguien de la zona</H>
+		<p>Un taller de Melide no compite con toda España: compite en su comarca. Cada página dice en su titular qué se hace y dónde, y la web describe las dos sedes a los buscadores con su dirección y su horario.</p>
+		<p>Cada sección tiene su propia imagen para cuando alguien la comparte por WhatsApp, y la página de coches de ocasión enlaza a los portales donde el grupo ya vende: Wallapop, AutoScout24 y Milanuncios.</p>
+	</div>
+	<ul class="cap-d">
+		<li>Datos estructurados de las <b>2</b> sedes</li>
+		<li>Una imagen para compartir por sección</li>
+	</ul>
+	<div class="gl-msg" role="img" aria-label="Un enlace a la página del taller compartido en un chat: la foto de la sección, el título y grupolual.es.">
+		<div class="gl-card" aria-hidden="true">
+			<img src={img + 'og-taller.webp'} width="600" height="315" loading="lazy" decoding="async" alt="" />
+			<b>Taller de mecánica, chapa y pintura en Melide y Palas de Rei</b>
+			<span>grupolual.es</span>
+		</div>
+	</div>
+</section>
+
+<section class="cap r c-cook">
+	<div class="cap-x">
+		<H>Lo de fuera, solo si se acepta</H>
+		<p>Hay dos piezas que no hice yo y traen cookies de terceros: los mapas de las sedes y el buscador de recambios del desguace, que viene heredado de la web anterior del cliente. Ninguna se carga hasta que aceptas el aviso.</p>
+		<p>Si lo rechazas, en su sitio queda un recuadro que explica qué es y ofrece pedir la pieza por teléfono o por WhatsApp. La web no tiene analítica propia.</p>
+	</div>
+	<ul class="cap-d">
+		<li>Mapas y buscador, solo con permiso</li>
+		<li>Sin analítica propia</li>
+	</ul>
+	<div class="mg-st">
+		<figure class="f-movil">
+			<Ventana movil><img src={img + 'aviso-movil.webp'} width="576" height="1247" loading="lazy" decoding="async" alt="La portada en un móvil con el aviso de cookies abajo: explica que los mapas y el buscador de recambios usan cookies de terceros y que, si se rechazan, las piezas se pueden pedir por teléfono o WhatsApp, con los botones Aceptar y Rechazar." /></Ventana>
+			<figcaption>El aviso, en la primera visita.</figcaption>
+		</figure>
+	</div>
+</section>
+
+<section class="cap c-404">
+	<div class="cap-x">
+		<H>La página que no existe</H>
+		<p>La 404 es la parte con más juego de la web. El coche entra, pilla un bache, pierde la rueda delantera y la rueda sale volando hasta quedarse entre los dos cuatros, haciendo de cero. Si la tocas, vuelve a su sitio y el coche se va. Está dibujada en SVG y movida con un poco de JavaScript; con movimiento reducido aparece ya terminada.</p>
+		<p>Debajo va lo que importa en una página de error: un enlace a cada negocio y, por si la avería es de verdad, el botón para llamar al taller.</p>
+	</div>
+	<ul class="cap-d">
+		<li>SVG y unas líneas de JavaScript</li>
+		<li>Con movimiento reducido, quieta</li>
+	</ul>
+	<div class="mg-st">
+		<figure>
+			<Ventana url={web + 'esta-pagina-no-existe'} title={name}><img src={img + '404-fin.webp'} width="1216" height="536" {...lazy('(min-width: 900px) 56vw, 90vw')} alt="La 404 ya terminada: la rueda entre los dos cuatros y, debajo, el coche apoyado en la carretera sin la rueda delantera, con el aviso «Toca la rueda para volver a montarla»." /></Ventana>
+			<figcaption>Así se queda, hasta que tocas la rueda.</figcaption>
+		</figure>
+	</div>
+</section>
+
+<div class="mg-fin">
+	<p class="mg-res">Está publicada en grupolual.es.</p>
+	<div class="mg-min" aria-hidden="true"><Ventana url={web + 'coches-de-ocasion'} title={`Coches de ocasión · ${name}`}><img {...xl('ventajas')} {...lazy('(min-width: 900px) 76vw, 92vw')} alt="" /></Ventana></div>
+	<div class="mg-bar">
+		<span class="mg-tab" aria-hidden="true"><i class="bw-ico"></i>{name}</span>
+		<a href="https://grupolual.es">grupolual.es ↗</a>
+		{page && <a class="mg-back" href="/">← Volver al portfolio</a>}
+	</div>
+</div>
+</div>
+
+<style is:global>
+	/* Barra de estado del móvil: la cabecera de esta web es blanca, así que fondo blanco e iconos en negro */
+	/* Aquí la raíz va como .mg.gl: «gl» a secas es también la marca de WebGL en <html> (index.astro) y el blanco llegaba a todos los casos abiertos desde el escritorio. Las reglas de maqueta .gl de abajo aún llegan: la ventana está compuesta así. */
+	.mg.gl .ph-sb { background: #fff; }
+	.mg.gl .ph-sb::before, .mg.gl .ph-sb::after { filter: invert(1); }
+
+
+	/* Cuatro negocios: las cuatro páginas en cascada, la del alquiler delante y con foco */
+	.gl-neg { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.5rem; margin-top: 2.5rem; }
+	.gl-neg figure { margin: 0; }
+
+	/* Un dato, un sitio: el fichero a la izquierda y lo que lo lee, en columna */
+	.gl-dato { display: grid; gap: 1.25rem; margin-top: 2.5rem; font: 400 .875rem/1.4 var(--mono); }
+	.gl-src { padding: 1.1rem 1.25rem; color: #1b1b1b; background: #ece9d8; border: 1px solid var(--bw-line); box-shadow: var(--sh); }
+	.gl-src b { display: block; margin-bottom: .35rem; font: 700 1rem/1.2 var(--f); }
+	.gl-src span { color: #444; }
+	.gl-dato ul { display: grid; gap: .5rem; margin: 0; padding: 0 0 0 1.5rem; list-style: none; border-left: 2px solid var(--c-rule); }
+	.gl-dato li { position: relative; padding: .6rem .9rem; border: 1px solid var(--c-rule); }
+	.gl-dato li::before { content: ''; position: absolute; left: calc(-1.5rem - 1px); top: 50%; width: 1.5rem; border-top: 2px solid var(--c-rule); }
+
+	/* Que lo encuentre: un enlace compartido en un chat, con la imagen de la sección */
+	.gl-msg { display: flex; justify-content: flex-end; margin-top: 2.5rem; }
+	.gl-card { width: min(22rem, 100%); padding: 6px 6px 10px; color: #1b1b1b; background: #fff; border-radius: 12px 12px 2px 12px; box-shadow: var(--sh); font: 400 .8125rem/1.35 var(--f); }
+	.gl-card img { border-radius: 8px; }
+	.gl-card b { display: block; margin: .6rem .4rem .2rem; font-weight: 700; }
+	.gl-card span { display: block; margin: 0 .4rem; color: #666; }
+
+	.gl .f-movil { width: min(17rem, 68%); justify-self: center; }
+
+	@container (min-width: 56rem) {
+		.gl-neg { grid-column: 6 / -1; grid-row: 1 / span 2; display: block; position: relative; margin: 0 0 0 2cqi; aspect-ratio: 1.15; }
+		.gl-neg figure { position: absolute; width: 70%; left: calc(var(--i) * 10%); top: calc(var(--i) * 12%); transform: rotateY(-16deg); transform-origin: 0 50%; }
+		.mg .c-dato .gl-dato { grid-column: 1 / 7; grid-row: 1 / span 2; grid-template-columns: 1fr 1fr; align-items: center; margin: 0; }
+		.mg .c-dato .gl-dato ul { padding-left: 2.5rem; }
+		.mg .c-dato .gl-dato li::before { left: calc(-2.5rem - 1px); width: 2.5rem; }
+		.gl-msg { grid-column: 7 / -1; grid-row: 1 / span 2; align-self: center; margin: 0; }
+		.gl .c-enc { --ht: 3.5cqi; --hb: 3.5cqi; } /* lo que sale el giro: MercadosGalegos.astro, «Ritmo» */
+		.mg .c-404 .mg-st > figure { transform: none; }
+		.gl .c-cook .mg-st { justify-items: center; }
+		.gl .c-cook .f-movil { width: min(17rem, 50%); }
+		.gl .c-cook .mg-st figcaption { margin-left: 0; }
+	}
+
+	@supports (animation-timeline: view()) {
+		@media (prefers-reduced-motion: no-preference) {
+			.gl-neg figure, .gl-src, .gl-card { animation: mg-open var(--ease) both; animation-timeline: view(); animation-range: entry 0% entry 100%; }
+			.gl-dato li { animation: mg-wipe var(--ease) both; animation-timeline: view(); animation-range: entry 20% entry 100%; }
+		}
+		@media (prefers-reduced-motion: reduce) {
+			.gl-neg figure, .gl-dato, .gl-card { animation: mg-fade linear both; animation-timeline: view(); animation-range: entry 0% entry 60%; }
+		}
+	}
+</style>

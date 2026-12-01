@@ -1,0 +1,54 @@
+---
+// La página de un caso: lo que ven quien entra por el enlace, los buscadores y los equipos sin la escena 3D.
+// Es la misma ventana que se abre a toda pantalla al maximizar desde el escritorio del ordenador.
+import '../../styles/base.css';
+import Caso from '../../components/Caso.astro';
+import Compartir from '../../components/Compartir.astro';
+import Saltar from '../../components/Saltar.astro';
+import { projects } from '../../data/projects.js';
+
+export function getStaticPaths() {
+	return projects.map((project) => ({ params: { slug: project.slug }, props: { project } }));
+}
+const { project } = Astro.props;
+---
+
+<html lang="es">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<meta name="theme-color" content="#0d1016" />
+		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+		<link rel="icon" href="/favicon.ico" />
+		<title>{project.name} · Portfolio</title>
+		<meta name="description" content={project.what} />
+		<Compartir title={`${project.name} · Portfolio`} description={project.what} />
+		{/* Solo se precarga Archivo: es la fuente de lo que marca el LCP (el nombre de arriba y la entradilla de los casos). */}
+		<link rel="preload" href="/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin />
+	</head>
+	<body>
+		<Saltar href="#contenido" />
+		<div class="case">
+			<header class="case-bar">
+				<span>{project.name}</span>
+				<a class="back" href="/">← Portfolio</a>
+				<a class="x" href="/" aria-label="Cerrar y volver a la portada">×</a>
+			</header>
+			<main class="case-body" id="contenido" tabindex="-1">
+				<Caso project={project} level={1} />
+			</main>
+		</div>
+		{/* Si se llegó desde la portada, «×» y «← Portfolio» vuelven atrás: la portada sigue como estaba (la hoja abierta) en vez de cargarse de cero. Entrando directo, enlace normal.
+		     Comentario fuera del script: un is:inline se publica tal cual. */}
+		<script is:inline>
+			document.querySelectorAll('.case-bar a').forEach((a) => a.addEventListener('click', (e) => {
+				const from = document.referrer && new URL(document.referrer);
+				if (e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || history.length < 2 || !from || from.origin !== location.origin || from.pathname !== '/') return;
+				e.preventDefault(); history.back();
+			}));
+		</script>
+		<style>
+			@media (prefers-reduced-motion: no-preference) { .case { animation: encender .4s var(--ease); } }
+		</style>
+	</body>
+</html>

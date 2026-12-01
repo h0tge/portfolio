@@ -1,0 +1,154 @@
+---
+// Caso de estudio de StatsValo.
+// Lleva la clase .mg para heredar de MercadosGalegos.astro las ventanas, el móvil, los capítulos, el cierre y el movimiento (estilos globales bajo .mg);
+// aquí solo va lo propio, bajo .sv. Movimiento solo CSS (animation-timeline: view()): se clona de un <template> y en la ventana del escritorio 3D no corre ningún script suyo.
+import Ventana from './Ventana.astro';
+const { t: T = 'h1', h: H = 'h2', name } = Astro.props;
+const page = T === 'h1';
+const img = '/img/casos/statsvalo/';
+const web = 'https://statsvalo.vercel.app';
+const final = web + '/matches/148324';
+const teams = web + '/teams';
+const hist = web + '/history';
+const xl = (n) => ({ srcset: `${img}${n}.webp 1216w, ${img}${n}-xl.webp 2400w`, src: img + n + '.webp', width: 1216, height: 768 });
+const lazy = (s) => ({ loading: 'lazy', decoding: 'async', sizes: `auto, ${s}` }); // auto: mide la caja real (ventana de 775 px o página entera)
+const hero = page ? { fetchpriority: 'high', decoding: 'async', sizes: '(min-width: 900px) 62vw, 80vw' } : lazy('(min-width: 900px) 62vw, 80vw');
+const fuentes = [
+	['valorantesports.com', 'Ranking y calendario'],
+	['thespike.gg', 'Directo y resultados'],
+	['vlr.gg', 'Marcador por mapa; arbitra si dos no coinciden'],
+	['Flickr y otras', 'Fotos y mapas'],
+];
+---
+<div class="mg sv">
+<section class="mg-hero">
+	<div class="mg-txt">
+		<T class="caso-t">{name}</T>
+		<p class="lead">StatsValo es un dashboard de esports de VALORANT: calendario, resultados, partidos en directo, rankings y el detalle de cada partido. Lo hice yo para aprender, con datos de webs públicas, y está publicado en <a href={web}>statsvalo.vercel.app</a>.</p>
+		<ul class="cap-d">
+			<li><b>4</b> fuentes públicas</li>
+			<li><b>699</b> torneos en el histórico</li>
+			<li>Sin login ni base de datos</li>
+			<li>Next.js en un plan gratuito</li>
+		</ul>
+	</div>
+	<div class="mg-stage" aria-hidden="true">
+		<div class="w1"><Ventana url={web + '/rankings'} title={name} off><img {...xl('ranking')} {...hero} alt="" /></Ventana></div>
+		<div class="w2"><Ventana url={web + '/meta'} title={name}><img src={img + 'meta.webp'} width="1216" height="768" {...lazy('(min-width: 900px) 36vw, 90vw')} alt="" /></Ventana></div>
+		<div class="p1"><Ventana movil><img src={img + 'portada-movil.webp'} width="576" height="990" decoding="async" alt="" /></Ventana></div>
+	</div>
+</section>
+
+<section class="cap c-equipos">
+	<div class="cap-x">
+		<H>Equipos y ranking</H>
+		<p>Los equipos de las ligas internacionales, por región, con su puesto, sus puntos y su récord. El orden lo pone el ranking oficial de Riot, que se actualiza cada día.</p>
+	</div>
+	<div class="mg-st">
+		<figure>
+			<Ventana url={teams} title={name}><img {...xl('equipos')} {...lazy('(min-width: 900px) 56vw, 90vw')} alt="La página de equipos de StatsValo: en VCT Americas, LOUD #1, Leviatán #3, 100 Thieves #4, G2 Esports #5, NRG #6 y cinco más; debajo empieza VCT EMEA con Team Vitality #2, Karmine Corp, Team Liquid, Team Heretics y FNATIC. Cada tarjeta lleva el escudo, el puesto, los puntos del ranking y el récord de victorias y derrotas." /></Ventana>
+		</figure>
+	</div>
+</section>
+
+<section class="cap r c-partido">
+	<div class="cap-x">
+		<H>Un partido en una página</H>
+		<p>Cada partido tiene su página. Esta es la final de Champions 2026: el marcador, los mapas que vetó y eligió cada equipo en el orden en que se hizo, y cada mapa con su resultado y el enlace a su vídeo.</p>
+	</div>
+	<div class="mg-st">
+		<figure>
+			<Ventana url={final} title={name}><img {...xl('partido')} {...lazy('(min-width: 900px) 56vw, 90vw')} alt="La final de Champions 2026 en StatsValo: LOUD 3, Team Vitality 1. Debajo, el veto en orden, de los dos mapas vetados a Abyss, el decisivo, y una tarjeta por mapa con su resultado y el botón VOD: Summit 13–11, Lotus 8–13, Sunset 13–5, Haven 13–10 y Abyss sin jugar." /></Ventana>
+		</figure>
+	</div>
+</section>
+
+<section class="cap c-rondas">
+	<div class="cap-x">
+		<H>Ronda a ronda</H>
+		<p>Debajo, cada mapa ronda a ronda: quién la ganó, atacando o defendiendo, y cómo acabó. La tabla de jugadores se puede ver por mapa y por lado. Al lado, cuando el partido acaba, sale el jugador del partido: el de mejor rating de la serie, con su foto, su equipo, su agente y sus cifras en barras. En esta final fue tkzin, de LOUD.</p>
+		<p>Ese mismo dato me sirve para el directo: si un partido empieza antes de hora, las rondas jugadas lo delatan y la tarjeta pasa a «en directo» en menos de un minuto, sin pedir nada más a la fuente.</p>
+	</div>
+	<div class="mg-st">
+		<figure>
+			<Ventana url={final} title={name}><img {...xl('estadisticas')} {...lazy('(min-width: 900px) 56vw, 90vw')} alt="La final de Champions 2026, LOUD contra Team Vitality, en StatsValo: la línea de rondas del primer mapa, Summit 13–11, con cada ronda ganada por ataque o defensa, y debajo la tabla de estadísticas de los jugadores de LOUD. A la derecha, la tarjeta Player of the match: tkzin, de LOUD, con Neon, foto y cinco barras: Rating 1.29, ACS 259, K/D 1.17, KPR 0.90 y ADR 167." /></Ventana>
+		</figure>
+	</div>
+</section>
+
+<section class="cap r c-movil">
+	<div class="cap-x">
+		<H>En el móvil</H>
+		<p>El histórico en el teléfono: los 699 torneos desde 2021, con su buscador y los filtros por año y por tipo. En el escritorio van tres torneos por fila; en el móvil, los filtros se apilan y cada torneo ocupa la fila entera.</p>
+	</div>
+	<div class="mg-st st-movil">
+		<figure>
+			<Ventana url={hist} title={name}><img {...xl('historico')} {...lazy('(min-width: 900px) 40vw, 90vw')} alt="" /></Ventana>
+		</figure>
+		<figure class="f-movil">
+			<Ventana movil><img src={img + 'historico-movil.webp'} width="576" height="990" loading="lazy" decoding="async" alt="El histórico de StatsValo en un móvil: el título «VCT History», los filtros All, VCT circuit, Game Changers y EWC, «699 VCT events since 2021», el buscador y los selectores de año y tipo uno debajo de otro, y las tarjetas de Valorant Champions 2026 y Game Changers 2026: EMEA Stage 3, cada una con su logo, fechas y premio." /></Ventana>
+		</figure>
+	</div>
+</section>
+
+<section class="cap c-src">
+	<div class="cap-x">
+		<H>Cuatro fuentes y ninguna de pago</H>
+		<p>La API oficial de Riot es de pago, y yo quería trastear con datos de verdad, así que tiré de lo que ya publican otras webs. Cada dato tiene su fuente: valorantesports.com pone el ranking y el calendario, thespike.gg el directo y los resultados, vlr.gg el marcador por mapa, y Flickr y otras las fotos. Cuando dos no coinciden, manda vlr.gg.</p>
+		<p>La web solo lee: no hay cuentas ni base de datos.</p>
+	</div>
+	<div class="sv-flow" aria-label="Las cuatro fuentes llegan a la web">
+		<ol>{fuentes.map(([f, da], i) => <li style={`--i:${i}`}><b>{f}</b><span>{da}</span><i aria-hidden="true"></i></li>)}</ol>
+		<div class="sv-dest"><i class="bw-ico" aria-hidden="true"></i>statsvalo.vercel.app</div>
+	</div>
+</section>
+
+<div class="mg-fin">
+	<p class="mg-res">Está publicado y en marcha. No tengo cifras de uso que dar.</p>
+	<div class="mg-min" aria-hidden="true"><Ventana url={web + '/events'} title={name}><img {...xl('torneos')} {...lazy('(min-width: 900px) 76vw, 92vw')} alt="" /></Ventana></div>
+	<div class="mg-bar">
+		<span class="mg-tab" aria-hidden="true"><i class="bw-ico"></i>{name}</span>
+		<a href={web}>statsvalo.vercel.app ↗</a>
+		{page && <a class="mg-back" href="/">← Volver al portfolio</a>}
+	</div>
+</div>
+</div>
+
+<style is:global>
+	/* Solo lo propio de StatsValo; lo común viene de .mg (MercadosGalegos.astro). */
+	/* Cuatro fuentes: una fila por fuente que acaba en la web */
+	.sv-flow { margin-top: 2.5rem; }
+	.sv-flow ol { margin: 0; padding: 0; list-style: none; border-top: 1px solid rgba(255,255,255,.45); }
+	.sv-flow li { display: grid; grid-template-columns: minmax(0, 1fr); gap: .25rem; padding: 1rem 0; border-bottom: 1px solid rgba(255,255,255,.45); }
+	.sv-flow b { font: 700 clamp(1.25rem, 1rem + 1.2cqi, 1.75rem)/1.1 var(--f); letter-spacing: -.01em; }
+	.sv-flow span { font: 400 .8125rem/1.5 var(--mono); color: var(--cap); }
+	.sv-flow li > i { display: none; }
+	.sv-dest { display: flex; align-items: center; gap: 8px; width: fit-content; margin-top: 1.25rem; padding: 10px 14px; color: #1b1b1b; background: #ece9d8; border: 1px solid #0a246a; border-radius: 3px; box-shadow: var(--sh); font: 400 .8125rem/1 var(--mono); }
+
+	.sv .ph-sb { background: #fff; } /* barra de estado del color de la cabecera de StatsValo */
+	.sv .ph-sb::before, .sv .ph-sb::after { filter: invert(1); }
+
+	@container (min-width: 56rem) {
+		.sv .c-movil .cap-x { grid-row: 1 / span 2; align-self: center; } /* el texto, a media altura del teléfono: sin hueco debajo */
+		.sv .c-movil .mg-st { position: static; }
+		.sv .st-movil > :first-child { grid-column: 1 / 9; } /* la misma pantalla en el escritorio y, delante, en el móvil (cascada como .st-idi) */
+		.sv .st-movil .f-movil { grid-column: 8 / -1; width: auto; justify-self: stretch; margin-top: 10cqi; }
+		.sv .c-src .sv-flow { grid-column: 7 / -1; grid-row: 1 / span 2; margin: 0; }
+		.sv-flow { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 0; align-items: center; }
+		.sv-flow ol { grid-column: 1; }
+		.sv-flow li { position: relative; padding-right: 4.5rem; }
+		.sv-flow li > i { display: block; position: absolute; right: 0; top: 50%; width: 4rem; border-top: 1px dashed rgba(255,255,255,.7); }
+		.sv-flow li > i::after { content: ''; position: absolute; right: -1px; top: -5px; border: 4px solid transparent; border-left: 7px solid #fff; border-right: 0; }
+		.sv-dest { grid-column: 2; margin: 0; writing-mode: vertical-rl; padding: 14px 10px; }
+	}
+
+	@supports (animation-timeline: view()) {
+		@media (prefers-reduced-motion: no-preference) {
+			.sv-flow li { animation: mg-wipe var(--ease) both; animation-timeline: view(); animation-range: entry 20% cover 35%; }
+			.sv-dest { animation: mg-open var(--ease) both; animation-timeline: view(); animation-range: entry 30% cover 40%; }
+		}
+		@media (prefers-reduced-motion: reduce) {
+			.sv-flow { animation: mg-fade linear both; animation-timeline: view(); animation-range: entry 0% entry 60%; }
+		}
+	}
+</style>

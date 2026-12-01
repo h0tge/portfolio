@@ -1,0 +1,4 @@
+# Todo abierto a buscadores.
+# shortcut: sin línea Sitemap porque aún no hay dominio. Al decidirlo: `site`, @astrojs/sitemap y su URL aquí.
+User-agent: *
+Allow: /

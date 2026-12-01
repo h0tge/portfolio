@@ -1,0 +1,541 @@
+---
+import '../styles/base.css';
+import Caso from '../components/Caso.astro';
+import Compartir from '../components/Compartir.astro';
+import Saltar from '../components/Saltar.astro';
+import { projects } from '../data/projects.js';
+import { readdirSync, statSync } from 'node:fs';
+// Bytes de lo que baja la escena (modelos y luz horneada), para que la barra de carga dé un porcentaje real.
+const bytes = Object.fromEntries(['models', 'bake'].flatMap((d) => readdirSync(`public/${d}`).map((f) => [`/${d}/${f}`, statSync(`public/${d}/${f}`).size])));
+// Créditos: una sola fuente para el colofón del pie y para la nota del taco de pósits (agrupada).
+const sk = (id: string) => `https://sketchfab.com/3d-models/${id}`;
+const cc0 = ['Textura de madera «oak_veneer_01»', 'planta', 'lapicero', 'estantería', 'marco del cuadro', 'balón'];
+const ccby = [['Monitor', 'anila.shakya', sk('3d316350a1fe4401a2b55fcf2396470f')], ['Webcam', 'moonbrosproductions', sk('d93cac10bed04eafa6d1ca39767e729c')], ['Consola', 'strov', sk('dca89d10ec304d0cab76837750df7761')], ['Cascos', 'AndreiVNK', sk('05735b74d3524f00b648231138122a28')], ['Globo', 'RosbergenDesigns', sk('acbc64addc98410582d1f631dd9b6d5f')], ['Taza', 'JetroPag', sk('503a06924a1f445fb51f69a29c5b239b')], ['Mochila (sin etiqueta)', 'kj3987', sk('e00d974c4e994e76a8f69e7e3fdf0a30')], ['Paraguas', 'PolyDavid', sk('9ecb9a1a193b48bf95f9f3dbbc69be0e')], ['Termo', 'UmangRank', sk('724f69d360e24cda99ba84fead2bed88')]];
+const cars = { author: 'Daniel Zhabotinsky', url: 'https://sketchfab.com/DanielZhabotinsky', models: ['97b15b067111443ebe05840137b49c65', 'b2261c471645417a8b7e5882d541c248', '1269720ec7b84c899eac77c1d325141e'].map(sk) };
+const ccbyUrl = 'https://creativecommons.org/licenses/by/4.0/deed.es';
+const title = 'Portfolio';
+const description = 'Creo herramientas, desarrollo webs y las dejo publicadas.';
+---
+
+<html lang="es">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<meta name="theme-color" content="#0d1016" />
+		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+		<link rel="icon" href="/favicon.ico" />
+		<title>{title}</title>
+		{/* Si va a haber escena (mismas condiciones que el script de abajo), el monitor de la imagen fija se enciende desde el primer pintado.
+		     Al llegar DOMContentLoaded el script de la portada ya ha corrido y lleva el arranque; si no pudo cargar, se quita la clase y queda la imagen fija.
+		     escena: la portada es solo la escena (sin scroll; la lista, en una hoja encima). Se queda; si la escena no carga, se quita y vuelve la página con la lista debajo.
+		     La prueba de WebGL se hace aquí una sola vez (cuesta ~30 ms con la CPU 4× más lenta): la clase gl se queda para el script de la portada.
+		     Los comentarios van aquí y no dentro del script: un script is:inline se publica tal cual. */}
+		<script is:inline>
+			(() => { const h = document.documentElement; try { if (document.createElement('canvas').getContext('webgl2')) h.classList.add('gl'); } catch {}
+			if (h.classList.contains('gl') && !matchMedia('(prefers-reduced-motion: reduce)').matches && !new URLSearchParams(location.search).has('ligera')) { h.classList.add('boot-gl', 'escena'); addEventListener('DOMContentLoaded', () => h.classList.remove('boot-gl')); } })();
+		</script>
+		<meta name="description" content={description} />
+		<Compartir title="Portfolio · webs y herramientas publicadas" description={description} />
+		{/* Solo se precarga Archivo: es la fuente de lo que marca el LCP (el nombre de arriba y la entradilla de los casos). */}
+		<link rel="preload" href="/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin />
+	</head>
+	<body>
+		{/* Con escena la lista va en una hoja oculta: se salta a «Entrar». Sin ella, a la lista de proyectos. */}
+		<Saltar href="#proyectos" escena="enter" />
+		<header class="home">
+			<div class="stage" id="stage" aria-hidden="true">
+				{/* Imagen fija de la habitación: lo que ven el movimiento reducido, los equipos sin WebGL y los buscadores. La escena 3D se pinta encima. */}
+				<picture>
+					<source media="(max-aspect-ratio: 4/5)" srcset="/img/sala-900.webp" />
+					<img src="/img/sala-2304.webp" alt="" width="2304" height="960" decoding="async" fetchpriority="high" />
+				</picture>
+			</div>
+			{/* Mientras carga la escena, el monitor de la imagen fija se enciende (retroiluminación, «Comprobando señal…», tirón de sincronía),
+			     enseña el rótulo con la barra de 20 tramos y el porcentaje de lo descargado y, al acabar, cambia de modo y se disuelve en el fondo de escritorio. */}
+			<div class="boot" id="boot" data-bytes={JSON.stringify(bytes)} hidden>
+				<p class="boot-osd" aria-hidden="true">Comprobando señal…</p>
+				<div class="boot-c">
+					<p class="boot-mark" aria-hidden="true">{[...'Portfolio.'].map((ch, i) => <span style={`--i:${i}`}>{ch}</span>)}</p>
+					<p class="boot-seg" aria-hidden="true">{Array.from({ length: 20 }, () => <i></i>)}</p>
+					<p class="boot-pct" role="status">Arrancando… <span>0</span> %</p>
+					<p class="boot-slow" hidden>¿Va lento? <a href="/?ligera=1">Versión ligera</a></p>
+				</div>
+				{/* la pantalla de room.js tal cual (fondo, iconos y barra), copiada de su canvas al llegar la escena: se funde con ella sin salto */}
+				<canvas class="boot-wall" width="1024" height="653" aria-hidden="true"></canvas>
+				<p class="boot-osd2" aria-hidden="true">1024 × 768</p>
+			</div>
+			<div class="scrim" aria-hidden="true"></div>
+			<a class="corner tl" href="/">Portfolio</a>
+			{/* Arriba a la derecha, «Proyectos» y dos botones redondos con icono propio (3k): Créditos (el pósit del taco) y la otra versión (imagen fija ↔ cubo). */}
+			<div class="corner tr">
+				<nav aria-label="Principal"><a class="sel" href="#proyectos">Proyectos</a></nav>
+				<button class="rb" type="button" id="credits" aria-label="Créditos" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14v9l-5 5H5z" /><path d="M14 19v-5h5" /><path d="M8 9h8M8 12.5h4" /></svg><span class="tip" aria-hidden="true">Créditos</span></button>
+				<a class="rb" id="mode" href="/?ligera=1" aria-label="Versión ligera" aria-haspopup="dialog" hidden><svg class="i-lite" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4z" /><path d="m4 16 5-5 4 4 2-2 5 5" /><circle cx="15.5" cy="9" r="1.5" /></svg><svg class="i-3d" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z" /><path d="M4 7.5 12 12l8-4.5M12 12v9" /></svg><span class="tip" aria-hidden="true">Versión ligera</span></a>
+				{/* Pasar a la versión ligera pide confirmar, como la referencia; Esc o «Quedarme» lo deja todo como estaba. */}
+				<div class="ask" id="ask" role="dialog" aria-labelledby="ask-t" aria-describedby="ask-d" hidden>
+					<p id="ask-t">¿Pasar a la versión ligera?</p>
+					<p class="ask-d" id="ask-d">Sin 3D: una imagen fija de la habitación y la lista de proyectos. Se vuelve con «Versión 3D», en el mismo sitio.</p>
+					<p class="ask-a"><button type="button" id="ask-no">Quedarme</button><a href="/?ligera=1" id="ask-go">Ir a la ligera</a></p>
+				</div>
+			</div>
+			{/* Con escena, solo para lectores de pantalla; sin ella (versión ligera, sin WebGL, movimiento reducido) es la entradilla visible bajo «Portfolio». */}
+			<h1 class="intro">{description}</h1>
+			<div class="corner br">
+				{/* Leyenda de teclas según el estado (clases de <html> que pone room.js): de pie; mirando fuera o leyendo la agenda. Sentado se va y Esc va dentro de «Levantarse». */}
+				<p class="help" id="help" hidden><span class="h-room"><kbd>C</kbd> usar ordenador</span><span class="h-room"><kbd>N</kbd> proyectos</span><span class="h-room"><kbd>Z</kbd> mirar fuera</span><span class="h-back"><kbd>Esc</kbd> volver a la mesa</span><span class="h-back"><kbd>C</kbd> usar ordenador</span></p>
+				<p class="row"><button class="btn sel" type="button" id="enter"><span>Entrar</span><kbd aria-hidden="true" hidden>Esc</kbd></button></p>
+			</div>
+			<p class="hint" id="hint" aria-hidden="true"></p>
+			{/* Si el navegador quita el contexto WebGL (memoria), la escena no se recompone: velo sobre la última imagen y recarga. */}
+			<div class="lost" id="lost" role="alert" hidden>
+				<p>El navegador dejó de dibujar la habitación, seguramente para liberar memoria.</p>
+				<button class="btn sel" type="button" id="reload">Recargar</button>
+			</div>
+		</header>
+
+		{/* Con escena, «Proyectos» abre esto como hoja a la derecha (en vertical, carrusel abajo); sin ella, la lista y el pie siguen bajo la imagen fija. Con escena el pie no se ve: los créditos van en su botón y en el taco. */}
+		<div class="work-p" id="work">
+		<button class="work-x" type="button" id="work-x" aria-keyshortcuts="Escape">Cerrar<kbd aria-hidden="true">Esc</kbd></button>
+		<main>
+			<section class="work grid" id="proyectos" aria-labelledby="proyectos-t">
+				<h2 class="label" id="proyectos-t">Proyectos</h2>
+				<ul class="list">
+					{projects.map((p, i) => (
+						<li>
+							<a href={`/proyectos/${p.slug}`} data-i={i}>
+								<span class="t sel">{p.name}</span>
+								<span class="d">{p.what}</span>
+							</a>
+						</li>
+					))}
+				</ul>
+			</section>
+		</main>
+
+		{/* La nota de créditos (la monta room.js): los mismos datos del colofón, por grupos, una línea por pieza. */}
+		<template id="creditos">
+			<div class="notes-b">
+				<div class="notes-g"><p class="notes-l">Tipos</p><ul><li>Archivo · SIL OFL</li><li>Azeret Mono · Fontshare</li></ul></div>
+				<div class="notes-g"><p class="notes-l">Escena</p><ul><li>Hecha con three.js</li></ul></div>
+				<div class="notes-g"><p class="notes-l">Texturas y modelos CC0</p><ul>{cc0.map((n) => <li>{n[0].toUpperCase() + n.slice(1)}</li>)}</ul><p class="notes-lic">De Poly Haven · CC0</p></div>
+				<div class="notes-g"><p class="notes-l">Modelos CC BY 4.0</p><ul>{ccby.map(([n, a, u]) => <li>{n} · <a href={u}>{a}</a></li>)}<li>Tres maquetas de coches ({cars.models.map((u, i) => <Fragment>{i ? ', ' : ''}<a href={u}>{i + 1}</a></Fragment>)}) · <a href={cars.url}>{cars.author}</a></li></ul><p class="notes-lic">De Sketchfab · <a href={ccbyUrl}>CC BY 4.0</a>, modificados (tamaño, color, sin logos)</p></div>
+			</div>
+		</template>
+
+		{/* Lo que abre cada icono del escritorio 3D: el mismo texto que la página del caso. */}
+		{projects.map((p) => <template id={`caso-${p.slug}`}><Caso project={p} /></template>)}
+
+		<footer class="foot grid">
+			<p class="big">Portfolio</p>
+			<p class="links"><a href="#linkedin" data-placeholder="true">LinkedIn</a></p>
+			<p class="colophon">Tipos: Archivo (SIL OFL) y Azeret Mono (Fontshare). Escena hecha con three.js. {cc0.slice(0, -1).join(', ')} y {cc0.at(-1)} de Poly Haven (CC0). Modelos 3D de Sketchfab con licencia <a href={ccbyUrl}>CC BY 4.0</a>, modificados (tamaño, color, sin logos): {ccby.map(([n, a, u], i) => <Fragment>{i ? ', ' : ''}{n.toLowerCase()} de <a href={u}>{a}</a></Fragment>)} y tres maquetas de coches de <a href={cars.url}>{cars.author}</a> ({cars.models.map((u, i) => <Fragment>{i ? ', ' : ''}<a href={u}>{i + 1}</a></Fragment>)}).</p>
+		</footer>
+		</div>
+
+		<script>
+			import { capa, marcar } from '../scene/capas.js';
+			// La escena se carga después del primer pintado, solo con WebGL, sin movimiento reducido y fuera de la versión ligera (?ligera=1, la página sin 3D).
+			const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+			const gl = document.documentElement.classList.contains('gl'); // probado en <head>
+			const lite = new URLSearchParams(location.search).has('ligera');
+			const stage = document.getElementById('stage');
+			// Enlace entre las dos versiones; sin WebGL o con movimiento reducido no hay otra que ofrecer.
+			const mode = document.getElementById('mode') as HTMLAnchorElement;
+			if (gl && !reduce) { if (lite) { mode.href = '/'; mode.setAttribute('aria-label', 'Versión 3D'); mode.removeAttribute('aria-haspopup'); mode.querySelector('.tip')!.textContent = 'Versión 3D'; mode.classList.add('to3d'); } mode.hidden = false; }
+			// «Versión ligera» pide confirmar en un recuadro bajo el botón; «Versión 3D» (ya en la ligera) va directa.
+			const ask = document.getElementById('ask')!, askNo = document.getElementById('ask-no')!;
+			const setAsk = (on: boolean) => {
+				if (on === !ask.hidden) return;
+				ask.hidden = !on; mode.setAttribute('aria-expanded', String(on));
+				if (on) askNo.focus(); else if (ask.contains(document.activeElement) || document.activeElement === document.body) mode.focus();
+			};
+			mode.addEventListener('click', (e) => { if (lite) return; e.preventDefault(); setAsk(ask.hidden); });
+			askNo.addEventListener('click', () => setAsk(false));
+			ask.addEventListener('keydown', (e) => { e.stopPropagation(); if (e.key === 'Escape') setAsk(false); }); // dentro del recuadro las teclas no llegan a la escena (Esc levantaría, C sentaría)
+			addEventListener('pointerdown', (e) => { if (!ask.hidden && !ask.contains(e.target as Node) && !mode.contains(e.target as Node)) { ask.hidden = true; mode.setAttribute('aria-expanded', 'false'); } });
+			addEventListener('pagehide', () => { ask.hidden = true; mode.setAttribute('aria-expanded', 'false'); }); // al volver con Atrás (bfcache) el recuadro no sigue abierto
+			addEventListener('computer-state', () => setAsk(false));
+			// Pasar por una fila de la lista selecciona su icono en la pantalla 3D.
+			document.querySelectorAll<HTMLAnchorElement>('.list a').forEach((a) => {
+				const send = (i: number | null) => dispatchEvent(new CustomEvent('project-hover', { detail: i }));
+				a.addEventListener('pointerenter', () => send(Number(a.dataset.i)));
+				a.addEventListener('focus', () => send(Number(a.dataset.i)));
+				a.addEventListener('pointerleave', () => send(null));
+				a.addEventListener('blur', () => send(null));
+			});
+			// «Proyectos» (enlace de arriba, tecla N en room.js): con escena abre la hoja sin salir de la portada; un clic en la escena, Esc o «Cerrar» la cierran.
+			// Tiene su entrada en el historial (misma dirección «/», capas.js), como lo demás que se abre sobre la portada: Atrás la cierra en vez de sacar de la web.
+			const html = document.documentElement, work = document.getElementById('work')!, workX = document.getElementById('work-x')!, nav = document.querySelector<HTMLAnchorElement>('.tr a')!, workMain = work.querySelector('main')!;
+			let workOn = false;
+			const setWork = (on: boolean, fromPop = false) => {
+				if (on === workOn || !html.classList.contains('escena')) return;
+				workOn = on; html.classList.toggle('pj', on);
+				if (!fromPop) marcar('work', on);
+				if (on) { workMain.scrollTop = 0; workX.focus({ preventScroll: true }); }
+				else { if (work.contains(document.activeElement)) nav.focus({ preventScroll: true }); dispatchEvent(new CustomEvent('project-hover', { detail: null })); }
+				nav.setAttribute('aria-expanded', String(on));
+				dispatchEvent(new CustomEvent('computer-work', { detail: on }));
+			};
+			addEventListener('work', (e) => setWork((e as CustomEvent).detail));
+			capa('work', (on) => setWork(on, true));
+			addEventListener('keydown', (e) => { if (e.key === 'Escape' && workOn) setWork(false); });
+			nav.addEventListener('click', (e) => { if (!html.classList.contains('escena')) return; e.preventDefault(); setWork(!workOn); });
+			workX.addEventListener('click', () => setWork(false));
+			// «Proyectos» y «Versión ligera» hacen de botón en la escena pero siguen siendo enlaces (buscadores, sin JS): mantenerlos pulsados con el dedo no abre el menú del enlace.
+			let touchDown = false; addEventListener('pointerdown', (e) => { touchDown = e.pointerType === 'touch'; }, true);
+			[nav, mode].forEach((a) => a.addEventListener('contextmenu', (e) => { if (touchDown && html.classList.contains('escena')) e.preventDefault(); }));
+			if (history.state?.capas?.includes('work')) setWork(true, true); // vuelta a la portada sin bfcache desde un caso abierto en la hoja: sigue abierta
+			// «Entrar»: con la escena, sienta ante el ordenador (y pasa a «Levantarse»); sin ella, baja a la lista.
+			const enter = document.getElementById('enter')!, enterKey = enter.querySelector('kbd')!; // sentado, «Levantarse» lleva su tecla dentro, como la referencia
+			let ready = false, seated = false;
+			addEventListener('computer-ready', () => { ready = true; document.getElementById('help')!.hidden = false; document.getElementById('credits')!.hidden = false; });
+			// «Créditos» abajo abre la misma nota que el taco de pósits (con la escena, el colofón ya no va en un pie).
+			document.getElementById('credits')!.addEventListener('click', () => dispatchEvent(new Event('computer-notes')));
+			addEventListener('computer-state', (e) => { seated = (e as CustomEvent).detail === 'seated'; enter.firstElementChild!.textContent = seated ? 'Levantarse' : 'Entrar'; enterKey.hidden = !seated; seated ? enter.setAttribute('aria-keyshortcuts', 'Escape') : enter.removeAttribute('aria-keyshortcuts'); });
+			enter.addEventListener('click', () => {
+				if (ready) dispatchEvent(new Event(seated ? 'computer-stand' : 'computer-sit'));
+				else if (html.classList.contains('escena')) setWork(true); // la escena aún carga: la lista, en la hoja
+				else document.getElementById('proyectos')?.scrollIntoView();
+			});
+			const lost = document.getElementById('lost')!, reload = document.getElementById('reload')!;
+			addEventListener('scene-lost', () => { stage?.querySelector('canvas')?.remove(); document.querySelectorAll('.home > :not(.lost)').forEach((e) => { (e as HTMLElement).inert = true; }); lost.hidden = false; boot.hidden = true; reload.focus(); }); // el canvas perdido se pinta en blanco: debajo queda la imagen fija
+			reload.addEventListener('click', () => location.reload());
+			// Carga: porcentaje de los bytes de modelos y horneado que han llegado; al acabar, el escritorio se enciende y entra la escena.
+			// Si a los 6 s no está, se ofrece la versión ligera: con una conexión normal tarda ~2 s (3 MB), así que 6 s es una conexión 3 veces más lenta.
+			const boot = document.getElementById('boot')!, sizes: Record<string, number> = JSON.parse(boot.dataset.bytes!), got: Record<string, number> = {};
+			const total = Object.values(sizes).reduce((a, b) => a + b, 0);
+			const pctEl = boot.querySelector('.boot-pct span')!, segs = boot.querySelectorAll('.boot-seg i');
+			// un tramo por cada 5 %; el que está en curso parpadea
+			const pctP = boot.querySelector('.boot-pct')!, slow = boot.querySelector<HTMLElement>('.boot-slow')!; let last = 0;
+			const show = (pct: number) => { last = pct; if (pct < 100) pctEl.textContent = String(pct); else if (pctP.contains(pctEl)) { pctP.textContent = 'Preparando la habitación…'; slow.hidden = true; } segs.forEach((s, i) => { s.className = i < Math.floor(pct / 5) ? 'lit' : i === Math.floor(pct / 5) ? 'head' : ''; }); };
+			const progress = (url: string, n: number) => {
+				if (!(url in sizes)) return;
+				got[url] = Math.max(got[url] || 0, Math.min(sizes[url], n));
+				show(Math.floor((Object.values(got).reduce((a, b) => a + b, 0) / total) * 100));
+			};
+			// Encendido (on) y entrega (mode): las fases van en CSS con retardos, que siguen aunque montar la escena ocupe el hilo principal.
+			// Al llegar la escena, la entrega corta lo que quede del encendido.
+			addEventListener('computer-ready', (e) => { const scr = (e as CustomEvent).detail, w = boot.querySelector('canvas')!; if (scr) { w.width = scr.width; w.height = scr.height; w.getContext('2d')!.drawImage(scr, 0, 0); } show(100); boot.classList.add('mode'); setTimeout(() => { boot.hidden = true; }, 1200); }, { once: true });
+			if (stage && gl && !reduce && !lite) {
+				boot.hidden = false; show(0); boot.classList.add('on');
+				setTimeout(() => { if (!ready && last < 100) slow.hidden = false; }, 6000); // al 100 % solo falta montarla: la ligera no ganaría nada
+				const go = () => import('../scene/room.js').then((m) => m.mount(stage, progress)).catch((e) => { console.warn('Escena no disponible, se queda la imagen fija', e); stage.querySelector('canvas')?.remove(); boot.hidden = true; setWork(false); html.classList.remove('escena'); });
+				const idle = window.requestIdleCallback || ((f: () => void) => setTimeout(f, 200));
+				if (document.readyState === 'complete') idle(go); else addEventListener('load', () => idle(go), { once: true });
+			}
+		</script>
+
+		<style is:global>
+			.home { position: relative; height: 100svh; height: 100dvh; min-height: 560px; overflow: hidden; container-type: size; }
+			@media (max-height: 560px) { .home { min-height: 0; } html.seated #mode { display: none; } } /* móvil en horizontal: «Entrar» y «Levantarse» siempre dentro de la vista (sentado no hay scroll); sentado, «Versión ligera» caía sobre el reloj de la pantalla */
+			/* El arranque, encima de la pantalla del monitor de la imagen fija (object-fit: cover): --s son píxeles CSS por píxel de la imagen.
+			   Coordenadas de la pantalla en sala-2304.webp (981–1290 × 432–627) y en sala-900.webp; si se rehacen las imágenes (tools/pw/still.mjs), se miden otra vez. */
+			.boot { --s: max(100cqw / 2304, 100cqh / 960); position: absolute; z-index: 1; left: calc(50cqw + (981 - 1152) * var(--s)); top: calc(50cqh + (432 - 480) * var(--s)); width: calc(309 * var(--s)); height: calc(195 * var(--s));
+				overflow: hidden; background: #000; color: #e9e6dd; font: 400 calc(8 * var(--s)) / 1.35 var(--mono); }
+			@media (max-aspect-ratio: 4/5) { .boot { --s: max(100cqw / 900, 100cqh / 1500); left: calc(50cqw + (464 - 450) * var(--s)); top: calc(50cqh + (578 - 750) * var(--s)); width: calc(268 * var(--s)); height: calc(173 * var(--s)); } }
+			.boot[hidden] { display: none; }
+			.boot-gl .boot[hidden] { display: block; } /* desde el primer pintado, antes de que llegue el script de la portada (clase puesta en <head>) */
+			.boot p { margin: 0; }
+			.boot > * { position: absolute; }
+			/* encendido de un panel plano: la retroiluminación entra a golpes, con su sangrado en las esquinas */
+			.boot::before { content: ''; position: absolute; inset: 0; opacity: 0; background: radial-gradient(60% 50% at 0 0, rgba(150,170,200,.10), transparent), radial-gradient(60% 50% at 100% 0, rgba(150,170,200,.08), transparent), radial-gradient(70% 60% at 50% 100%, rgba(150,170,200,.07), transparent), #0a0c10; }
+			:is(.boot.on, .boot-gl .boot)::before { opacity: 1; transition: opacity .35s steps(3); }
+			.boot-osd, .boot-osd2 { border: 1px solid #8ea3c4; background: #1d2a44; color: #e6ecf7; font: 600 calc(9 * var(--s)) var(--f); white-space: nowrap; opacity: 0; }
+			.boot-osd { left: 50%; top: 50%; translate: -50% -50%; padding: .5em 1em; }
+			:is(.boot.on, .boot-gl .boot) .boot-osd { animation: boot-osd .55s .25s; } /* «Comprobando señal…» de 0,25 a 0,8 s */
+			@keyframes boot-osd { 0%, 99% { opacity: 1; } }
+			/* a los 0,8 s, el rótulo de la web, que entra con el tirón vertical de la sincronía; sus letras, en cascada */
+			.boot-c { inset: 0; display: grid; place-content: center; justify-items: center; gap: calc(9 * var(--s)); background: radial-gradient(55% 45% at 50% 46%, #1b2840, #07090d 75%); opacity: 0; }
+			:is(.boot.on, .boot-gl .boot) .boot-c { animation: boot-roll .45s steps(5) .8s forwards; }
+			@keyframes boot-roll { 0% { opacity: 1; transform: translateY(-60%) skewX(-8deg); } 40% { opacity: 1; transform: translateY(18%) skewX(5deg); } 70% { opacity: 1; transform: translateY(-4%) skewX(-1deg); } 100% { opacity: 1; transform: none; } }
+			.boot-mark { font: 800 calc(34 * var(--s)) / 1 var(--f); font-variation-settings: 'wdth' 75; letter-spacing: -.02em; }
+			.boot-mark span { display: inline-block; opacity: 0; }
+			:is(.boot.on, .boot-gl .boot) .boot-mark span { animation: boot-letter .5s var(--ease) calc(1s + var(--i) * 45ms) forwards; }
+			@keyframes boot-letter { from { opacity: 0; transform: translateY(.25em); } to { opacity: 1; transform: none; } }
+			.boot-mark span:last-child { color: #5b93d6; }
+			.boot-seg { display: grid; grid-template-columns: repeat(20, calc(5 * var(--s))); gap: calc(1.5 * var(--s)); }
+			.boot-seg i { height: calc(4 * var(--s)); background: #2a3447; }
+			.boot-seg i.lit { background: #e9e6dd; }
+			.boot-seg i.head { background: #5b93d6; animation: boot-blink .8s steps(1) infinite; }
+			@keyframes boot-blink { 50% { opacity: 0; } }
+			.boot-pct, .boot-slow { color: #8b8f87; letter-spacing: .06em; }
+			.boot-pct { text-transform: uppercase; }
+			.boot-slow a { color: #fff; }
+			/* entrega: negro del cambio de modo con su aviso, el fondo de escritorio y el fundido con la escena, que entra a la vez */
+			.boot.mode::before, .boot.mode .boot-c, .boot.mode .boot-mark span, .boot.mode .boot-osd { opacity: 0; animation: none; transition: none; }
+			.boot-wall { inset: 0; width: 100%; height: 100%; opacity: 0; filter: brightness(.88) saturate(1.25); } /* como se ve la pantalla 3D de pie (medido sobre la escena) */
+			.boot.mode .boot-wall { animation: boot-in .35s var(--ease) .16s both; }
+			.boot-osd2 { right: calc(8 * var(--s)); top: calc(8 * var(--s)); padding: .3em .7em; background: rgba(29,42,68,.9); }
+			.boot.mode .boot-osd2 { opacity: 1; }
+			.boot.mode { pointer-events: none; animation: boot-out .5s var(--ease) .6s forwards; }
+			@keyframes boot-in { to { opacity: 1; } }
+			@keyframes boot-out { to { opacity: 0; } }
+			.stage { position: absolute; inset: 0; background: radial-gradient(ellipse 30% 26% at 50% 46%, rgba(91,147,214,.22), transparent 70%), var(--ground); }
+			.stage picture img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+			.stage canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; opacity: 0; transition: opacity .8s var(--ease); }
+			.stage canvas.ready { opacity: 1; }
+			.scrim { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(to top, rgba(13,16,22,.85) 0%, rgba(13,16,22,0) 38%), linear-gradient(to bottom, rgba(13,16,22,.55) 0%, rgba(13,16,22,0) 18%); }
+			/* con escena, arriba una franja propia que no se apaga al sentarse: «Portfolio» y «Proyectos» van sin caja ni sombra, de pie y sentado */
+			html.escena .scrim { background: linear-gradient(to top, rgba(13,16,22,.85) 0%, rgba(13,16,22,0) 38%); }
+			html.escena .home::before { content: ''; position: absolute; z-index: 2; pointer-events: none; inset: 0 0 auto 0; height: 120px; background: linear-gradient(rgba(13,16,22,.65), rgba(13,16,22,.455) 45%, rgba(13,16,22,0)); } /* mismo z-index que .corner y antes en el DOM: queda debajo de rótulos y botones */
+			@media (max-height: 480px) and (max-width: 1000px) { html.escena .home::before { height: 80px; background: linear-gradient(rgba(13,16,22,.65), rgba(13,16,22,.5) 55px, rgba(13,16,22,0)); } } /* móvil en horizontal (en ventanas anchas el margen crece y los rótulos bajan a la cola): igual de oscura hasta el pie de los rótulos (55 px) y se acaba antes, para tapar menos monitor sentado */
+
+			.corner { position: absolute; z-index: 2; }
+			.tl { top: var(--gutter); left: var(--gutter); font-weight: 700; font-variation-settings: 'wdth' 75; font-size: 1.25rem; text-decoration: none; }
+			.tr { top: var(--gutter); right: var(--gutter); display: flex; align-items: center; gap: 10px; }
+			.tr nav { margin-right: 14px; }
+			.tr a { text-decoration: none; }
+			/* zonas de 24 px como mínimo con relleno en enlaces en línea: no mueve nada */
+			.tr nav a { padding-block: 3px; }
+			.tr nav a::before { inset: calc(3px - .08em) -.25em; }
+			.colophon a { padding: 5px 9px; margin-inline: -9px; }
+			.boot-slow a { padding: 12px 8px; margin-inline: -8px; }
+			.br { bottom: var(--gutter); right: var(--gutter); display: flex; flex-direction: column; align-items: flex-end; gap: 14px; }
+			.row { display: flex; align-items: center; gap: 20px; margin: 0; }
+			/* entradilla: sobre la imagen fija, con su propio fondo para que el contraste no dependa de ella */
+			.home .intro { position: absolute; z-index: 2; top: calc(var(--gutter) + 3.25rem); left: var(--gutter); width: fit-content; max-width: min(34ch, 100% - 2 * var(--gutter)); margin: 0; padding: .5em .75em; font: 400 .8125rem/1.5 var(--mono); letter-spacing: 0; color: var(--ink); background: rgba(13,16,22,.72); }
+			/* sin escena (ligera, sin WebGL, movimiento reducido, escena que no carga) la frase ocupa el sitio de «Portfolio», sin chocar con «Proyectos» y sus botones */
+			html:not(.escena) .tl { display: none; }
+			html:not(.escena) .home .intro { top: var(--gutter); max-width: min(34ch, 100% - 2 * var(--gutter) - 10rem); }
+			@media (max-width: 30em) { html:not(.escena) .home .intro { top: calc(var(--gutter) + max(3.25rem, 44px + 1rem)); max-width: min(34ch, 100% - 2 * var(--gutter)); } } /* estrecho o con la letra grande: debajo de las esquinas, como con escena (a 390 casi tocaba «Proyectos»; al 200 % quedaba en 39 px, I-9); 44px: los botones redondos */
+			html.escena .home .intro { width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+			/* botones redondos con icono (3k, excepción pedida por el dueño al radio 0): rótulo al pasar o con el foco del teclado; en táctil, solo el icono y su aria-label */
+			.rb { --ease-out: cubic-bezier(.23, 1, .32, 1); position: relative; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; color: var(--ink); background: none; border: 0; cursor: pointer; transition: color .16s, scale .16s var(--ease-out); }
+			.rb::before { content: ''; position: absolute; inset: 0; border-radius: 50%; background: rgba(13,16,22,.45); border: 1px solid rgba(233,230,221,.55); transition: background-color .16s, border-color .16s; } /* el círculo se dibuja aparte: la zona de toque sigue siendo el cuadrado de 44 px */
+			.rb:focus-visible { outline: none; }
+			.rb:focus-visible::before { outline: 2px solid var(--screen); outline-offset: 3px; }
+			.rb[hidden] { display: none; }
+			.rb svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; position: relative; pointer-events: none; } /* el toque cuenta como del botón: room.js mira e.target.id para no cerrar los créditos */
+			.rb .i-3d, .rb.to3d .i-lite { display: none; }
+			.rb.to3d .i-3d { display: block; }
+			.rb:active { scale: .97; }
+			.rb[aria-expanded='true'] { color: var(--ground); }
+			.rb[aria-expanded='true']::before { background: var(--ink); border-color: var(--ink); }
+			.tip { position: absolute; top: calc(100% + 10px); left: 50%; translate: -50% -4px; white-space: nowrap; padding: .4em .75em; pointer-events: none; font: 500 .75rem var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--ink); background: rgba(13,16,22,.72); border: 1px solid rgba(233,230,221,.25); border-radius: 999px; opacity: 0; transition: opacity .15s var(--ease-out), translate .15s var(--ease-out); } /* como el rótulo de los objetos (.hint) */
+			#mode .tip { left: auto; right: 0; translate: 0 -4px; } /* el último, pegado al borde: el rótulo no se sale de la vista */
+			.rb:focus-visible .tip { opacity: 1; translate: -50% 0; }
+			#mode:focus-visible .tip { translate: 0 0; }
+			.rb[aria-expanded='true'] .tip { opacity: 0 !important; }
+			@media (hover: hover) and (pointer: fine) {
+				.rb:hover { color: var(--ground); }
+				.rb:hover::before { background: var(--ink); border-color: var(--ink); }
+				.rb:hover .tip { opacity: 1; translate: -50% 0; transition-delay: .25s; }
+				#mode:hover .tip { translate: 0 0; }
+			}
+			/* confirmación de la versión ligera: sale del botón (arriba a la derecha) */
+			.ask { position: absolute; top: calc(100% + 12px); right: 0; z-index: 1; width: min(320px, calc(100vw - 2 * var(--gutter))); padding: 18px 18px 16px; background: rgba(13,16,22,.95); border: 1px solid #2c3240; box-shadow: 0 16px 40px rgba(0,0,0,.5); transform-origin: top right; animation: ask-in .18s cubic-bezier(.23, 1, .32, 1); }
+			.ask[hidden] { display: none; }
+			@keyframes ask-in { from { opacity: 0; scale: .97; } }
+			@media (prefers-reduced-motion: reduce) { @keyframes ask-in { from { opacity: 0; } } }
+			.ask p { margin: 0; }
+			#ask-t { margin-bottom: 6px; font: 600 1rem/1.3 var(--f); }
+			.ask-d { margin-bottom: 16px !important; font: 400 .8125rem/1.5 var(--mono); color: #b9bcc3; font-variant-ligatures: none; }
+			.ask-a { display: flex; justify-content: flex-end; gap: 10px; }
+			.ask-a > * { position: relative; display: inline-grid; place-items: center; min-height: 44px; padding: 0 1em; font: 500 .75rem var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--ink); background: none; border: 1px solid var(--ink); cursor: pointer; transition: scale .16s cubic-bezier(.23, 1, .32, 1); }
+			.ask-a > :active { scale: .97; }
+			#ask-go { background: var(--ink); color: var(--ground); }
+			@media (hover: hover) and (pointer: fine) { #ask-no:hover { background: rgba(233,230,221,.12); } #ask-go:hover { background: #fff; } }
+			/* leyenda de teclas (los atajos de room.js), con tapas de tecla como las del teclado de la escena; cambia con el estado. Sin ratón no hay teclado que anunciar */
+			.help { display: flex; gap: 22px; margin: 0; font: 400 .75rem/1 var(--mono); color: var(--ink); text-shadow: 0 1px 3px rgba(0,0,0,.6); }
+			.help[hidden] { display: none; }
+			.help span { display: inline-flex; align-items: center; gap: 8px; }
+			:is(.help, #enter, .work-x) kbd { display: inline-grid; place-items: center; min-width: 24px; height: 24px; padding: 0 6px; font: 500 11px/1 var(--mono); text-transform: uppercase; color: var(--ink); background: rgba(13,16,22,.55); border: 1px solid rgba(233,230,221,.55); border-bottom-width: 3px; text-shadow: none; }
+			.help .h-back, html:is(.outside, .agenda) .help .h-room { display: none; }
+			html:is(.outside, .agenda) .help .h-back { display: inline-flex; }
+			#enter { display: inline-flex; align-items: center; gap: 10px; }
+			#enter kbd { height: 22px; min-width: 22px; font-size: 10px; }
+			#enter kbd[hidden] { display: none; }
+			.work-x kbd { height: 20px; min-width: 20px; margin-left: 10px; padding: 0 4px; font-size: 9px; border-bottom-width: 2px; vertical-align: middle; }
+			@media (hover: none) { .help, #enter kbd, .work-x kbd { display: none !important; } }
+			html:is(.seated, .outside, .agenda) #credits { display: none; }
+			/* rótulo junto al puntero sobre un objeto usable (lo mueve room.js) */
+			.hint { position: fixed; left: 0; top: 0; z-index: 3; margin: 0; padding: .4em .75em; pointer-events: none; font: 500 .75rem var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--ink); background: rgba(13,16,22,.72); border: 1px solid rgba(233,230,221,.25); border-radius: 999px; opacity: 0; transition: opacity .15s; }
+			.hint.on { opacity: 1; }
+
+			.btn { font: 600 1rem var(--f); color: var(--ink); background: rgba(13,16,22,.4); border: 1px solid var(--ink); padding: .7em 1.2em; cursor: pointer; }
+			.btn.sel::before { inset: 0; }
+
+			.grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gutter); padding-inline: var(--gutter); }
+			@media (max-width: 760px) { .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+			.work { padding-block: clamp(56px, 12vw, 96px) clamp(64px, 14vw, 120px); } /* en el móvil, 120 + 80 del pie dejaban media pantalla vacía (M-18) */
+			.label { grid-column: 1 / 4; margin: 0; font: 500 .8125rem var(--mono); color: var(--muted); padding-top: 22px; }
+			.list { grid-column: 4 / -1; list-style: none; margin: 0; padding: 0; }
+			@media (max-width: 760px) { .label, .list { grid-column: 1 / -1; } .label { padding: 0 0 12px; } }
+			.list li { border-top: 1px solid var(--line); }
+			.list li:last-child { border-bottom: 1px solid var(--line); }
+			.list a { display: grid; grid-template-columns: auto 1fr; align-items: baseline; gap: 6px 32px; padding: 20px 0; text-decoration: none; }
+			.list .t { justify-self: start; font-variation-settings: 'wdth' 75; font-weight: 800; font-size: clamp(2rem, 1.3rem + 2.6vw, 3.6rem); line-height: 1; letter-spacing: -.02em; overflow-wrap: anywhere; } /* al 200 % «Mercados Galegos» no cabe en 358 px (I-9) */
+			.list .d { justify-self: end; text-align: right; font: 400 .8125rem/1.4 var(--mono); color: var(--muted); max-width: 30ch; }
+			.list a:focus-visible .t, .list a:active .t { color: var(--ground); }
+			.list a:focus-visible .t::before, .list a:active .t::before { clip-path: inset(0 0 0 0); }
+			@media (hover: hover) and (pointer: fine) { .list a:hover .t { color: var(--ground); } .list a:hover .t::before { clip-path: inset(0 0 0 0); } }
+			@media (max-width: 760px) { .list a { grid-template-columns: 1fr; } .list .d { justify-self: start; text-align: left; } }
+
+			.foot { padding-block: clamp(48px, 10vw, 80px) 48px; border-top: 1px solid var(--line); row-gap: 24px; }
+			.big { grid-column: 1 / -1; margin: 0 0 0 -.03em; font-variation-settings: 'wdth' 75; font-weight: 800; font-size: clamp(min(4rem, 22vw), 1rem + 13vw, 13rem); line-height: .85; letter-spacing: -.03em; }
+			.links { grid-column: 1 / 4; margin: 0; }
+			/* enlace de texto: en reposo, su subrayado; encima, una línea que se dibuja */
+			.links a { padding-block: 3px; text-underline-offset: 2px; background: linear-gradient(currentColor 0 0) 0 100% / 0 2px no-repeat content-box; transition: background-size .35s var(--ease), text-decoration-color .2s; }
+			.links a:is(:focus-visible, :active) { background-size: 100% 2px; text-decoration-color: transparent; }
+			@media (hover: hover) and (pointer: fine) { .links a:hover { background-size: 100% 2px; text-decoration-color: transparent; } }
+			@media (prefers-reduced-motion: reduce) { .links a { transition: none; } }
+			.colophon { grid-column: 7 / -1; margin: 0; font: 400 .75rem/1.6 var(--mono); color: var(--muted); overflow-wrap: anywhere; } /* «oak_veneer_01» y los nombres de usuario no caben a 320 con la letra al 200 % */
+			@media (max-width: 760px) { .links, .colophon { grid-column: 1 / -1; } }
+			.btn:active { translate: 0 1px; }
+			/* Portada solo escena: sin scroll; «Proyectos» abre la hoja (#work) a la derecha y, en vertical, un carrusel abajo. La escena sigue detrás, a la vista. */
+			.work-x { display: none; }
+			html.escena { overflow: hidden; overscroll-behavior: none; }
+			html.escena .stage canvas { touch-action: none; } /* el dedo gira la vista, como el ratón de pie */
+			html.escena .work-p { position: fixed; z-index: 5; top: 0; right: 0; bottom: 0; width: min(36rem, 40vw); display: flex; flex-direction: column; overflow: hidden; padding: 0 0 var(--gutter); background: rgba(13,16,22,.92); border-left: 1px solid #2c3240; box-shadow: -20px 0 50px rgba(0,0,0,.5); translate: 100% 0; visibility: hidden; transition: translate .6s var(--ease), visibility 0s .6s; }
+			html.escena.pj .work-p { translate: 0 0; visibility: visible; transition: translate .6s var(--ease); }
+			html.escena .work-p main { flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; } /* el scroll va dentro: «Cerrar» se queda arriba */
+			html.escena.pj .tr { visibility: hidden; } /* «Proyectos» y los botones redondos se transparentaban detrás de la hoja */
+			html.escena .work-x { display: block; position: absolute; z-index: 1; top: var(--gutter); right: var(--gutter); padding: .3em .8em; font: 500 .75rem var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--ink); background: #12151c; border: 1px solid var(--ink); border-radius: 999px; cursor: pointer; }
+			html.escena .work { display: block; padding: calc(var(--gutter) + 4px) var(--gutter) 32px; }
+			html.escena .work .label { padding: 0 0 20px; }
+			html.escena .list a { grid-template-columns: 1fr; padding: 18px 0; }
+			html.escena .list .t { font-size: clamp(1.8rem, 1rem + 1.6vw, 2.8rem); }
+			html.escena .list .d { justify-self: start; text-align: left; max-width: 44ch; }
+			html.escena .foot { display: none; } /* la hoja, solo los proyectos y «Cerrar»: los créditos, en su botón y en el taco (el dueño, 3n) */
+			html.escena.pj .br, html.escena.pj .hint { visibility: hidden; }
+			/* al cerrar, las esquinas de la derecha vuelven cuando la hoja ya ha pasado (si no, se ven a través de ella); con opacidad, para que «Proyectos» pueda recibir el foco al momento */
+			html.escena :is(.tr, .br) { transition: opacity .2s .4s; }
+			html.escena.pj :is(.tr, .br) { opacity: 0; transition: none; }
+			html.escena .work-x::after { content: ''; position: absolute; inset: min(0px, (100% - 44px) / 2); } /* zona de 44 px */
+			@media (hover: hover) and (pointer: fine) { .work-x:hover { background: #2a2d33; } }
+			@media (max-height: 560px) and (min-aspect-ratio: 4/5) { html.escena .work-p { width: min(36rem, 58vw); } html.escena .list a { padding: 12px 0; } html.escena .list .t { font-size: 1.6rem; } } /* móvil en horizontal: a 40 vw cada proyecto ocupaba 3 o 4 líneas */
+			/* vertical: carrusel de tarjetas abajo, que se desliza de lado */
+			@media (max-aspect-ratio: 4/5) {
+				html.escena.pj .tr { visibility: visible; opacity: 1; } /* el carrusel va abajo: no tapa la cabecera */
+				html.escena .work-p main { overflow: visible; }
+				html.escena .work-p { top: auto; left: 0; width: auto; overflow: visible; padding: 0 0 max(12px, env(safe-area-inset-bottom)); background: linear-gradient(to top, rgba(13,16,22,.9) 60%, rgba(13,16,22,0)); border: 0; box-shadow: none; translate: 0 100%; }
+				html.escena .work { padding: 52px 0 0; }
+				html.escena .work .label { position: absolute; top: 18px; left: var(--gutter); padding: 0; }
+				html.escena .work-x { top: 8px; padding: .5em .9em; }
+				html.escena .list { display: flex; gap: 12px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-padding-inline: var(--gutter); padding: 0 var(--gutter) 4px; touch-action: pan-x; scrollbar-width: none; }
+				html.escena .list li, html.escena .list li:last-child { flex: none; width: min(78vw, 20rem); scroll-snap-align: start; border: 1px solid #2c3240; border-radius: 10px; background: rgba(13,16,22,.9); }
+				html.escena .list a { height: 100%; align-content: start; gap: 8px; padding: 16px; }
+				html.escena .list .t { font-size: 1.75rem; }
+			}
+			.lost:not([hidden]) { position: absolute; inset: 0; z-index: 12; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 24px; padding: var(--gutter); text-align: center; background: rgba(13,16,22,.82); }
+			.lost p { margin: 0; max-width: 28rem; font: 600 1.25rem/1.4 var(--f); }
+			/* sentado ante el ordenador: la pantalla llena la vista; fuera la línea de ayuda, el velo de abajo y el scroll de la página */
+			.scrim, .help { transition: opacity .6s var(--ease); }
+			html.seated { overflow: hidden; overscroll-behavior: none; }
+			html.seated .scrim, html.seated .help { opacity: 0; pointer-events: none; }
+			/* el escritorio en HTML, encima de la pantalla 3D (lo crea src/scene/os.js): mismos píxeles que el dibujo de la pantalla */
+			.os { position: absolute; left: 0; top: 0; z-index: 1; transform-origin: 0 0; font-family: var(--f); opacity: 0; visibility: hidden; transition: opacity .25s var(--ease), visibility 0s .25s; }
+			.os.on { opacity: 1; visibility: visible; transition: opacity .25s var(--ease); }
+			.os > canvas { position: absolute; inset: 0; width: 100%; height: 100%; filter: brightness(.94) saturate(.88); } /* como se ve la pantalla 3D: algo más apagada */
+			.os-icon { position: absolute; width: 192px; height: 150px; background: none; border: 0; padding: 0; cursor: default; }
+			@media (hover: hover) and (pointer: fine) { .os-icon:hover { background: rgba(255,255,255,.12); } }
+			.os-icon:active { background: rgba(255,255,255,.18); }
+			.os-icon:focus-visible { outline: 2px dotted #fff; outline-offset: -4px; }
+			.os-win { position: absolute; display: flex; flex-direction: column; background: #f4f1ea; color: #1b1b1b; border: 1px solid var(--bw-line, #1c47a8); border-radius: 6px 6px 0 0; box-shadow: 0 10px 30px rgba(0,0,0,.45); }
+			.os-win.min { display: none; }
+			.os-bar { display: flex; align-items: center; gap: 6px; height: 34px; flex: none; padding: 0 6px 0 12px; background: var(--tb, linear-gradient(#3a78e0, #1c47a8)); color: var(--tb-ink, #fff); font: 700 17px var(--f); border-radius: 5px 5px 0 0; cursor: move; user-select: none; touch-action: none; }
+			.os-bar span { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+			.os-bar button { width: 28px; height: 24px; padding: 0; border: 1px solid var(--c-bb, rgba(255,255,255,.6)); border-radius: 3px; background: rgba(255,255,255,.15); color: var(--tb-ink, #fff); font: 700 15px var(--f); cursor: pointer; }
+			.os-bar [data-a="close"] { background: #c94a3a; color: #fff; }
+			@media (hover: hover) and (pointer: fine) { .os-bar button:hover { background: rgba(255,255,255,.35); } .os-bar [data-a="close"]:hover { background: #e0614f; } }
+			.os-bar button:active { background: rgba(255,255,255,.35); } .os-bar [data-a="close"]:active { background: #e0614f; }
+			.os-bar button:focus-visible { outline: 2px solid var(--tb-ink, #fff); outline-offset: 1px; }
+			.os-body { flex: 1; overflow: auto; padding: 18px 22px; font-size: 17px; line-height: 1.5; }
+			.os-body h2 { margin: 0 0 8px; font-variation-settings: 'wdth' 75; font-weight: 800; font-size: 32px; line-height: 1; letter-spacing: -.01em; }
+			.os-body p { margin: 0 0 10px; max-width: 46ch; }
+			.os-body .note { font: 400 13px var(--mono); color: #5d5d5d; }
+			.os-body .cap-d small { color: #5d5d5d; }
+			/* Buscaminas, el juego del escritorio (lo crea src/scene/os.js): casillas azules del escritorio, destapadas en crema; marca dorada, mina negra (la que explota, en casilla roja) */
+			.os-game svg { position: absolute; left: 68px; top: 26px; width: 56px; height: 56px; }
+			.os-game.sel::before, .os-game.sel::after { content: ''; position: absolute; } /* el mismo resalte que pinta room.js en los iconos de proyecto */
+			.os-game.sel::before { left: 4px; top: 16px; width: 184px; height: 76px; background: rgba(49,106,197,.55); }
+			.os-game.sel::after { left: 0; top: 94px; width: 192px; height: var(--band, 30px); background: #316ac5; }
+			.os-game span { position: absolute; z-index: 1; left: 4px; right: 4px; top: 94px; font: 600 var(--lab, 22px)/var(--band, 30px) var(--f); font-stretch: 75%; white-space: nowrap; color: #fff; text-shadow: 0 0 4px rgba(0,0,0,.6); -webkit-text-stroke: calc(var(--lab, 22px) * .16) rgba(12,28,64,.7); paint-order: stroke fill; } /* como drawLabel de os.js */
+			.game { --c: 34px; display: grid; gap: 10px; justify-items: center; width: fit-content; margin: 0 auto; padding: 12px; background: #f4f1ea; color: #1b1b1b; font-family: var(--f); user-select: none; -webkit-touch-callout: none; touch-action: manipulation; }
+			.os-body > .game { background: none; }
+			.os-body:has(> .game) { container-type: normal; padding: 0; } /* sin contención de ancho ni relleno propio: la ventana del juego toma la medida del tablero (os.js la mide) */
+			.reader .game { margin-top: 24px; border-radius: 6px; }
+			.g-top { display: flex; align-items: center; justify-content: space-between; width: 100%; font: 600 16px var(--f); }
+			.g-left { padding: 4px 12px; border: 1px solid #9db4d8; border-top-color: #6f8cbc; border-radius: 3px; background: linear-gradient(#e6edf9, #fff); box-shadow: inset 0 1px 2px rgba(28,71,168,.25); color: #1c47a8; } /* panel hundido, como los de la época */
+			.g-new { padding: 5px 14px; border: 1px solid #12337d; border-radius: 4px; background: linear-gradient(#6aa0f0 0, #3a78e0 45%, #1c47a8 50%, #2d62c8 100%); box-shadow: inset 0 1px 0 rgba(255,255,255,.55), inset 0 -1px 0 rgba(0,0,0,.25); color: #fff; font: 600 15px var(--f); cursor: pointer; }
+			@media (hover: hover) and (pointer: fine) { .g-new:hover { filter: brightness(1.12); } .g-cell:not(.open):hover { filter: brightness(1.15); } }
+			.g-new:active { filter: brightness(.9); box-shadow: inset 0 1px 2px rgba(0,0,0,.4); }
+			.g-new:focus-visible, .g-cell:focus-visible { outline: 3px solid #e8b04a; outline-offset: -3px; }
+			.g-grid { display: grid; grid-template-columns: repeat(9, var(--c)); gap: 2px; }
+			.g-cell { display: grid; place-items: center; width: var(--c); height: var(--c); box-sizing: border-box; border: 1px solid #12337d; border-top-color: #a9c6f5; border-left-color: #6f9ae6; border-radius: 5px; background: linear-gradient(#6aa0f0 0, #3a78e0 45%, #1c47a8 50%, #2d62c8 100%); box-shadow: inset 0 1px 0 rgba(255,255,255,.5); color: #1b1b1b; font: 800 calc(var(--c) * .55)/1 var(--f); cursor: pointer; }
+			.g-cell:not(.open):active { filter: brightness(.85); }
+			.g-cell.open { border-color: #cfc9b8; background: #e4dfd2; box-shadow: none; cursor: default; filter: none; }
+			.g-cell.flag::after { content: ''; width: 36%; height: 44%; background: #e8b04a; clip-path: polygon(0 0, 100% 50%, 0 100%); }
+			/* la mina, dibujo propio en SVG (nítido a cualquier densidad): bola negra, 8 púas y un brillo; la bandera mal puesta, la mina tachada en rojo */
+			.g-cell.mine::after { content: ''; width: 88%; height: 88%; background: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23111'><circle cx='12' cy='12' r='6.5'/><path d='M12 1.5v21M1.5 12h21M5.2 5.2l13.6 13.6M18.8 5.2 5.2 18.8' stroke='%23111' stroke-width='2' stroke-linecap='round'/><circle cx='9.6' cy='9.6' r='1.9' fill='%23fff'/></svg>") center / contain no-repeat; }
+			.g-cell.wrong::after { content: ''; width: 88%; height: 88%; background: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23111'><circle cx='12' cy='12' r='6.5'/><path d='M12 1.5v21M1.5 12h21M5.2 5.2l13.6 13.6M18.8 5.2 5.2 18.8' stroke='%23111' stroke-width='2' stroke-linecap='round'/><circle cx='9.6' cy='9.6' r='1.9' fill='%23fff'/><path d='M3.5 3.5l17 17M20.5 3.5l-17 17' fill='none' stroke='%23ee3b2f' stroke-width='2.2' stroke-linecap='round'/></svg>") center / contain no-repeat; }
+			.g-cell.boom { border-color: #8f1d15; background: #e0453a; }
+			.g-cell[data-n="1"] { color: #0f6f8f; } .g-cell[data-n="2"] { color: #b25a00; } .g-cell[data-n="3"] { color: #a3267a; } .g-cell[data-n="4"] { color: #5b3fbf; }
+			.g-cell[data-n="5"] { color: #c2410c; } .g-cell[data-n="6"] { color: #0e7a4b; } .g-cell[data-n="7"] { color: #3a3f4b; } .g-cell[data-n="8"] { color: #7a1f3d; }
+			/* el mensaje de fin ocupa el sitio del contador: sin fila reservada bajo el tablero y sin que la ventana cambie de alto */
+			.game .g-msg { margin: 0; font: 700 16px var(--f); }
+			.game .g-msg:empty { position: absolute; } /* vacío no cuenta para los huecos; sigue siendo la región que anuncia el final */
+			.g-top:has(.g-msg:not(:empty)) .g-left { display: none; }
+			@media (prefers-reduced-motion: no-preference) { .g-cell { transition: background-color .12s; } }
+			@media (max-width: 700px) { .reader .game { --c: min(calc((100vw - 2 * var(--gutter) - 40px) / 9), 48px); } } /* 40 px: relleno del juego (2 × 12) y huecos (8 × 2) */
+			/* móvil en horizontal (unos 300 px de alto): la casilla sale del alto (barra de 44, márgenes de 4 + 4, relleno de 8 + 8 y huecos de 8 × 2) y el marcador va al lado */
+			@media (max-height: 560px) {
+				.reader .case-body:has(> .game) { padding: 4px var(--gutter); }
+				.reader .game { --c: max(22px, min(40px, (100dvh - 84px) / 9)); grid-template-columns: auto auto; align-items: start; column-gap: 16px; margin-top: 0; padding: 8px; }
+				.reader .game .g-grid { grid-area: 1 / 1 / 3; }
+				.reader .game .g-top { flex-direction: column; align-items: stretch; gap: 10px; }
+			}
+			.os-tasks { position: absolute; left: 160px; right: 150px; bottom: 6px; height: 40px; display: flex; gap: 6px; }
+			.os-tasks button { flex: 0 1 196px; min-width: 0; padding: 0 10px; border: 1px solid rgba(255,255,255,.3); border-radius: 3px; background: rgba(255,255,255,.18); color: #fff; font: 600 15px var(--f); text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
+			.os-tasks button.active { background: rgba(0,0,0,.25); }
+			@media (hover: hover) and (pointer: fine) { .os-tasks button:hover { background: rgba(255,255,255,.3); } }
+			.os-tasks button:active { background: rgba(255,255,255,.3); }
+			/* menú Inicio (3m): botón sobre el «Inicio» pintado; el menú, dentro de la pantalla o, en el móvil, ficha desde abajo */
+			.os-start { position: absolute; left: 0; bottom: 0; width: 150px; height: 52px; padding: 0; border: 0; background: none; cursor: pointer; user-select: none; -webkit-user-select: none; }
+			.os-start::after { content: ''; position: absolute; inset: -60px 0; } /* zona de 44 px en el móvil (52 px del escritorio son 17 en la vista); por arriba no llega a los iconos */
+			@media (pointer: fine) { .os-start::after { content: none; } } /* con ratón basta el botón: no se abre desde el marco */
+			@media (hover: hover) and (pointer: fine) { .os-start:hover { background: rgba(255,255,255,.12); } }
+			.os-start:active, .os-start[aria-expanded="true"] { background: rgba(0,0,0,.28); box-shadow: inset 3px 4px 8px rgba(0,0,0,.5); }
+			.os-start:focus-visible { outline: 2px dotted #fff; outline-offset: -6px; }
+			.os-menu { visibility: hidden; opacity: 0; transition: opacity .15s var(--ease), translate .15s var(--ease), visibility 0s .15s; }
+			.os-menu.on { visibility: visible; opacity: 1; transition: opacity .15s var(--ease), translate .15s var(--ease); } /* visible al momento: si no, el foco no entra */
+			.os-menu .m-box { background: #f4f1ea; color: #1b1b1b; overflow: hidden; }
+			.os-menu .m-head { display: flex; align-items: center; justify-content: space-between; margin: 0; padding: 0 20px; height: 60px; background: linear-gradient(#3a78e0, #1c47a8); border-bottom: 3px solid #e8963a; color: #fff; font: 800 26px var(--f); font-stretch: 75%; letter-spacing: -.01em; }
+			.os-menu .m-x { display: none; }
+			.os-menu .m-list { display: grid; grid-template-columns: 290px 1fr; }
+			.os-menu .m-l, .os-menu .m-r { padding: 8px 0; }
+			.os-menu .m-r { background: #dfe6f1; border-left: 1px solid #b9c6dc; }
+			.os-menu .m-sep { height: 1px; margin: 6px 14px; background: linear-gradient(90deg, transparent, #b9b3a5, transparent); }
+			.os-menu [role="menuitem"] { display: flex; align-items: center; gap: 12px; width: 100%; height: 52px; padding: 0 14px; border: 0; background: none; color: inherit; font: 600 19px var(--f); text-align: left; text-decoration: none; white-space: nowrap; cursor: pointer; user-select: none; -webkit-user-select: none; }
+			.os-menu .m-r [role="menuitem"] { color: #1c2f57; font-weight: 700; font-size: 18px; }
+			.os-menu [role="menuitem"] > img, .os-menu [role="menuitem"] > svg { flex: none; width: 36px; height: 36px; }
+			.os-menu .m-r svg { width: 30px; height: 30px; margin: 0 3px; }
+			@media (hover: hover) and (pointer: fine) { .os-menu [role="menuitem"]:hover { background: #316ac5; color: #fff; } }
+			.os-menu [role="menuitem"]:active, .os-menu [role="menuitem"]:focus-visible { background: #316ac5; color: #fff; outline: none; }
+			.os-menu .m-foot { grid-column: 1 / -1; display: flex; justify-content: flex-end; padding: 7px 12px; background: linear-gradient(#3a78e0, #1c47a8); }
+			.os-menu .m-foot [role="menuitem"] { width: auto; height: 36px; gap: 8px; padding: 0 12px; border: 1px solid rgba(255,255,255,.4); border-radius: 3px; color: #fff; font-size: 18px; }
+			.os-menu .m-foot svg { width: 22px; height: 22px; }
+			.os-menu .m-foot [role="menuitem"]:active, .os-menu .m-foot [role="menuitem"]:focus-visible { background: rgba(255,255,255,.25); outline: 2px solid #fff; outline-offset: 1px; }
+			@media (hover: hover) and (pointer: fine) { .os-menu .m-foot [role="menuitem"]:hover { background: rgba(255,255,255,.25); } }
+			.os > .os-menu { position: absolute; left: 0; bottom: 52px; z-index: 100000; width: 500px; translate: 0 6px; } /* encima de cualquier ventana (su z-index sube con cada clic) */
+			.os > .os-menu.on { translate: 0 0; }
+			.os > .os-menu .m-box { border: 1px solid #1c47a8; border-bottom: 0; border-radius: 8px 8px 0 0; box-shadow: 4px -4px 24px rgba(0,0,0,.4); }
+			.os-menu.sheet { position: fixed; inset: 0; z-index: 9; background: rgba(0,0,0,.35); font-family: var(--f); transition: opacity .3s var(--ease), visibility 0s .3s; }
+			.os-menu.sheet.on { transition: opacity .3s var(--ease); } /* la ficha baja entera antes de ocultarse */
+			.os-menu.sheet .m-box { position: absolute; left: 0; right: 0; bottom: 0; padding-bottom: env(safe-area-inset-bottom, 0px); background: linear-gradient(#1c47a8, #1c47a8) bottom / 100% 60px no-repeat, #f4f1ea; border-radius: 12px 12px 0 0; box-shadow: 0 -8px 30px rgba(0,0,0,.5); translate: 0 100%; transition: translate .3s var(--ease); }
+			.os-menu.sheet.on .m-box { translate: 0 0; }
+			.os-menu.sheet .m-head { height: 48px; padding: 0 4px 0 16px; font-size: 20px; }
+			.os-menu.sheet .m-x { display: block; height: 44px; padding: 0 12px; border: 0; background: none; color: #fff; font: 600 15px var(--f); cursor: pointer; }
+			.os-menu.sheet .m-list { grid-template-columns: 1fr 1fr; }
+			.os-menu.sheet .m-sep { display: none; }
+			.os-menu.sheet [role="menuitem"] { height: 48px; gap: 10px; padding: 0 12px; font-size: 15px; }
+			.os-menu.sheet [role="menuitem"] > img, .os-menu.sheet [role="menuitem"] > svg { width: 28px; height: 28px; }
+			.os-menu.sheet .m-foot { padding: 8px 12px; }
+			.os-menu.sheet .m-foot [role="menuitem"] { height: 44px; font-size: 16px; }
+			/* lectura a toda la ventana (maximizar): el azul cubre la vista cuando la cámara llega a la pantalla y la ventana del caso se enciende */
+			.reader { position: fixed; inset: 0; z-index: 10; overflow: auto; overscroll-behavior: contain; background: var(--curtain); opacity: 0; visibility: hidden; transition: opacity .3s var(--ease), visibility 0s .3s; }
+			.reader.on { opacity: 1; visibility: visible; transition: opacity .35s var(--ease) .45s; }
+			.reader.on .case { animation: encender .4s var(--ease) .8s both; }
+		</style>
+	</body>
+</html>

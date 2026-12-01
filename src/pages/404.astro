@@ -1,0 +1,161 @@
+---
+// La 404: la habitación de la imagen fija. En el monitor, el navegador que no carga y su aviso; fuera, el mismo aviso en grande, que sale
+// de la pantalla. Sin escena ni room.js. Astro la deja en dist/404.html, que es lo que sirve Vercel para cualquier dirección que no existe.
+import '../styles/base.css';
+import Saltar from '../components/Saltar.astro';
+const t = 'No se puede mostrar esta página';
+---
+
+<html lang="es">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<meta name="theme-color" content="#0d1016" />
+		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+		<link rel="icon" href="/favicon.ico" />
+		<title>Página no encontrada · Portfolio</title>
+		<meta name="description" content="Esta dirección no existe. Los proyectos siguen en la mesa." />
+		<meta name="robots" content="noindex" />
+		<link rel="preload" href="/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin />
+		{/* Con movimiento y WAAPI, el aviso grande sale oculto desde el primer pintado (lo enseña la animación del final). Sin JS o con movimiento reducido, todo en su sitio. */}
+		<script is:inline>if (!matchMedia('(prefers-reduced-motion: reduce)').matches && Element.prototype.animate) document.documentElement.classList.add('anim');</script>
+	</head>
+	<body>
+		<Saltar href="#contenido" />
+		<div class="room">
+			<picture aria-hidden="true">
+				<source media="(max-aspect-ratio: 4/5)" srcset="/img/sala-900.webp" />
+				<img src="/img/sala-2304.webp" alt="" width="2304" height="960" fetchpriority="high" />
+			</picture>
+			<div class="scrim" aria-hidden="true"></div>
+			{/* La pantalla del monitor: escritorio, navegador atascado y su aviso. Decorativo: a este tamaño no se lee; el texto real es el aviso grande. */}
+			<div class="mon" aria-hidden="true">
+				<div class="m-br">
+					<p class="m-bar">Navegador</p>
+					<p class="m-addr"><span class="u-full">portfolio</span></p>
+					<p class="m-prog"><i></i></p>
+					<p class="m-st">Esperando respuesta…</p>
+				</div>
+				<div class="m-av"><p class="m-bar">Navegador</p><p class="m-t">{t}</p><p class="m-b"><i></i></p></div>
+				<p class="m-task"><b>Inicio</b><span>Navegador</span></p>
+			</div>
+			<a class="tl" href="/">Portfolio</a>
+			<main class="dlg" id="contenido" tabindex="-1">
+				<p class="d-bar"><span aria-hidden="true">Navegador</span><a class="x" href="/" aria-label="Cerrar y volver a la mesa">×</a></p>
+				<div class="d-scroll">
+				<div class="d-body">
+					<svg class="d-ico" viewBox="0 0 56 56" aria-hidden="true"><path d="M28 4 53 50H3z" fill="#e0b440" stroke="#8a6d1f" stroke-width="2" stroke-linejoin="round" /><path d="M28 20v16" stroke="#1b1b1b" stroke-width="5" stroke-linecap="round" /><circle cx="28" cy="43" r="3" fill="#1b1b1b" /></svg>
+					<div>
+						<h1>{t}</h1>
+						<p><span class="u">Esta dirección</span> no existe o ha cambiado de sitio. Los proyectos siguen en la mesa.</p>
+					</div>
+				</div>
+				<p class="d-acts"><a class="b2" href="/?ligera=1#proyectos">Ver la lista</a><a class="b1" href="/">Volver a la mesa</a></p>
+				</div>
+			</main>
+		</div>
+		{/* La dirección buscada y, con la clase anim (puesta en <head>), el aviso que crece desde el de la pantalla. Si algo falla, se quita anim y todo queda en su sitio. */}
+		{/* El aviso grande crece desde el de la pantalla (FLIP): cuando este ya ha salido, a los 1,6 s. Comentario fuera del script: un is:inline se publica tal cual. */}
+		<script is:inline>
+			(() => {
+				let p = location.pathname; try { p = decodeURI(p); } catch {}
+				const u = document.querySelector('.u'); u.textContent = p; u.classList.add('code');
+				document.querySelector('.u-full').textContent = location.host + p;
+				const h = document.documentElement; if (!h.classList.contains('anim')) return;
+				try { const d = document.querySelector('.dlg'), a = document.querySelector('.m-av').getBoundingClientRect(), b = d.getBoundingClientRect();
+				d.animate([{ opacity: 0, transform: `translate(${a.left - b.left}px, ${a.top - b.top}px) scale(${a.width / b.width}, ${a.height / b.height})` }, { opacity: 1, offset: .25 }, { opacity: 1, transform: 'none' }],
+					{ duration: 650, delay: 1600, easing: 'cubic-bezier(.215, .61, .355, 1)', fill: 'both' }); } catch { h.classList.remove('anim'); }
+			})();
+		</script>
+		<style>
+			.room { position: relative; height: 100svh; height: 100dvh; min-height: 520px; overflow: hidden; container-type: size;
+				--s: max(100cqw / 2304, 100cqh / 960); } /* píxeles CSS por píxel de la imagen (object-fit: cover), como .boot en index.astro */
+			@media (max-aspect-ratio: 4/5) { .room { --s: max(100cqw / 900, 100cqh / 1500); } }
+			.room img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+			.scrim { position: absolute; inset: 0; background: linear-gradient(to top, rgba(13,16,22,.7), rgba(13,16,22,0) 35%), linear-gradient(to bottom, rgba(13,16,22,.55), rgba(13,16,22,0) 18%); }
+			.tl { position: absolute; z-index: 3; top: var(--gutter); left: var(--gutter); font-weight: 700; font-variation-settings: 'wdth' 75; font-size: 1.25rem; text-decoration: none; }
+
+			/* la pantalla: coordenadas de sala-2304.webp (981–1290 × 432–627) y de sala-900.webp, las mismas que .boot */
+			.mon { position: absolute; left: calc(50cqw + (981 - 1152) * var(--s)); top: calc(50cqh + (432 - 480) * var(--s)); width: calc(309 * var(--s)); height: calc(195 * var(--s));
+				overflow: hidden; font: 600 calc(7 * var(--s)) / 1.3 var(--f); color: #1b1b1b; filter: brightness(.88) saturate(1.1);
+				background: radial-gradient(150% 60% at 30% 112%, #4e8a3c 49.5%, transparent 50%), linear-gradient(#4f86cf, #a9c7ea 80%); }
+			@media (max-aspect-ratio: 4/5) { .mon { left: calc(50cqw + (464 - 450) * var(--s)); top: calc(50cqh + (578 - 750) * var(--s)); width: calc(268 * var(--s)); height: calc(173 * var(--s)); } }
+			.mon p { margin: 0; }
+			.mon > * { position: absolute; }
+			.m-bar { padding: .2em .5em; background: linear-gradient(#3a78e0, #1c47a8); color: #fff; font-weight: 700; }
+			.m-br { left: 6%; top: 6%; width: 80%; height: 72%; background: #f4f1ea; border: 1px solid #1c47a8; display: flex; flex-direction: column; }
+			.mon .m-addr { margin: .3em .4em; padding: .1em .35em; background: #fff; border: 1px solid #9fb2d6; font: 400 calc(6 * var(--s)) var(--mono); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+			.m-prog { height: calc(2 * var(--s)); background: #d9d3c6; }
+			.m-prog i { display: block; width: 37%; height: 100%; background: #3a78e0; }
+			.mon .m-st { margin-top: auto; padding: .15em .4em; background: #e4dfd3; font: 400 calc(5.5 * var(--s)) var(--mono); color: #444; }
+			.m-av { left: 30%; top: 30%; width: 48%; background: #f4f1ea; border: 1px solid #1c47a8; box-shadow: 0 calc(3 * var(--s)) calc(10 * var(--s)) rgba(0,0,0,.35); }
+			.m-t { padding: .5em .5em .3em; font-weight: 800; }
+			.m-b { padding: 0 .5em .5em; text-align: right; }
+			.m-b i { display: inline-block; width: 45%; height: 1.3em; background: #1c47a8; }
+			.m-task { left: 0; right: 0; bottom: 0; display: flex; height: calc(13 * var(--s)); background: linear-gradient(#3a78e0, #1c47a8); color: #fff; }
+			.m-task b { display: grid; place-items: center; padding: 0 .7em; background: #3d8a3a; font-style: italic; font-weight: 800; }
+			.m-task span { display: grid; align-items: center; margin: calc(2 * var(--s)); padding: 0 .6em; min-width: 30%; background: rgba(13,16,22,.25); }
+			/* con JS y sin movimiento reducido: la barra avanza y se para, y el aviso sale en la pantalla antes de crecer fuera */
+			.anim .m-prog i { animation: prog 1.1s steps(9) .3s both; }
+			@keyframes prog { from { width: 0; } }
+			.anim .m-av { animation: pop .12s steps(1) 1.4s both; }
+			@keyframes pop { from { opacity: 0; } }
+
+			/* el aviso grande: la ventana de la casa (os.js), a la izquierda sin pisar el monitor */
+			.dlg { position: absolute; z-index: 2; left: var(--gutter); top: 50%; translate: 0 -50%; transform-origin: 0 0;
+				width: min(460px, calc(50cqw + (981 - 1152) * var(--s) - 2 * var(--gutter)));
+				background: #f4f1ea; color: #1b1b1b; border: 1px solid #1c47a8; box-shadow: 0 18px 60px rgba(0,0,0,.55); }
+			.d-bar { display: flex; align-items: center; gap: 6px; height: 40px; margin: 0; padding: 0 6px 0 14px; background: linear-gradient(#2a62c8, #1c47a8); color: #fff; font-weight: 700; }
+			.d-bar span { flex: 1; }
+			.d-bar .x { position: relative; display: grid; place-items: center; width: 30px; height: 26px; border: 1px solid rgba(255,255,255,.6); border-radius: 3px; background: #a83a2c; color: #fff; font-size: 18px; text-decoration: none; transition: background-color .16s; }
+			.d-bar .x::after { content: ''; position: absolute; inset: -9px; } /* zona de 44 px */
+			.d-bar .x:active { background: #8f2418; }
+			@media (hover: hover) and (pointer: fine) { .d-bar .x:hover { background: #8f2418; } }
+			.dlg :focus-visible { outline-color: #1c47a8; } /* el azul de la web no llega a 3:1 sobre el hueso */
+			.d-bar .x:focus-visible { outline: 2px solid #fff; outline-offset: 1px; } /* sobre la barra azul el aro es blanco, como .case-bar */
+			.anim .dlg { opacity: 0; }
+			.d-body { display: grid; grid-template-columns: 48px 1fr; gap: 18px; padding: 24px 24px 0; }
+			.d-ico { width: 48px; height: 48px; }
+			.dlg h1 { margin: 0 0 .4em; font: 800 clamp(1.5rem, 1.2rem + 1vw, 1.875rem) / 1.1 var(--f); font-variation-settings: 'wdth' 80; letter-spacing: -.01em; word-spacing: .08em; text-wrap: balance; } /* estrecho y a 800, las palabras se pegaban (auditoría M-13) */
+			.dlg p { margin: 0; font-size: 1rem; overflow-wrap: anywhere; }
+			.u.code { font: 400 .875rem var(--mono); background: #e4dfd3; padding: .1em .35em; }
+			.dlg .d-acts { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; margin: 20px 24px 0; padding: 16px 0 22px; border-top: 1px solid #d9d3c6; }
+			/* botones: el relleno que barre de izquierda a derecha, como la selección del escritorio (.sel) */
+			.d-acts a { position: relative; isolation: isolate; display: inline-block; padding: .65em 1.1em; font-weight: 700; text-decoration: none; border-radius: 3px; transition: color .2s .05s; }
+			.d-acts a::before { content: ''; position: absolute; inset: -1px; z-index: -1; border-radius: 3px; clip-path: inset(0 100% 0 0); transition: clip-path .35s var(--ease); }
+			.b1 { color: #fff; background: linear-gradient(#2a62c8, #1c47a8); border: 1px solid #12317a; }
+			.b1::before { background: var(--ground); }
+			.b2 { color: #1c47a8; background: #fff; border: 1px solid #9fb2d6; }
+			.b2::before { background: #1c47a8; }
+			.d-acts a:is(:focus-visible, :active)::before { clip-path: inset(0); }
+			.d-acts a:is(:focus-visible, :active) { color: #fff; }
+			@media (hover: hover) and (pointer: fine) { .d-acts a:hover::before { clip-path: inset(0); } .d-acts a:hover { color: #fff; } }
+			@media (prefers-reduced-motion: reduce) { .d-acts a, .d-acts a::before { transition: none; } }
+
+			/* móvil en vertical: el aviso baja a la mesa y deja ver el monitor encima */
+			@media (max-aspect-ratio: 4/5) { .dlg { top: auto; bottom: var(--gutter); translate: none; left: var(--gutter); width: auto; right: var(--gutter); max-width: 460px; } }
+			@media (max-width: 420px), (max-height: 560px) {
+				.d-body { grid-template-columns: 36px 1fr; gap: 12px; padding: 18px 16px 0; }
+				.d-ico { width: 36px; height: 36px; }
+				.dlg .d-acts { margin: 14px 16px 0; padding: 12px 0 16px; }
+				.d-acts a { flex: 1 1 auto; text-align: center; white-space: nowrap; padding-inline: .9em; }
+			}
+			@media (max-aspect-ratio: 4/5) and (max-height: 700px) { .d-body { grid-template-columns: 1fr; } .d-ico { display: none; } .dlg h1 { font-size: 1.375rem; } } /* móvil bajo (360 × 640): sin el icono, el aviso no sube hasta el monitor */
+			@media (max-width: 340px) { .d-body { padding-top: 14px; } .dlg .d-acts { gap: 8px; margin-top: 10px; padding: 10px 0 12px; } .d-acts a { font-size: .875rem; padding-inline: .5em; } } /* 320: los dos botones en una fila, para que el aviso no suba hasta el monitor */
+			@media (max-height: 560px) { .room { min-height: 0; } .dlg p:not(.d-acts) { font-size: .9375rem; } .d-bar { height: 34px; } }
+			/* horizontal bajo (móvil tumbado o zoom): aviso compacto, bajo «Portfolio», aunque pise el borde del monitor. Si aun así no cabe, el texto se desplaza entre la barra y los botones. */
+			@media (min-aspect-ratio: 4/5) and (max-height: 480px), (min-aspect-ratio: 4/5) and (max-height: 560px) and (max-width: 760px) {
+				.dlg { display: flex; flex-direction: column; top: calc(50% + 24px); max-height: calc(100% - 64px); width: min(460px, 100% - 2 * var(--gutter), max(16rem, 50cqw + (981 - 1152) * var(--s) - 2 * var(--gutter))); }
+				.d-bar { flex: none; }
+				.d-bar .x::after { inset: -5px -9px -15px; } /* los 44 px, sin salirse del aviso por arriba */
+				.d-scroll { min-height: 0; overflow-y: auto; }
+				.d-body { grid-template-columns: 1fr; padding: 10px 12px 0; }
+				.d-ico { display: none; }
+				.dlg h1 { margin-bottom: .3em; font-size: 1.25rem; }
+				.dlg p:not(.d-acts) { font-size: .875rem; line-height: 1.4; }
+				.dlg .d-acts { position: sticky; bottom: 0; gap: 8px; margin: 8px 12px 0; padding: 8px 0 10px; background: #f4f1ea; }
+				.d-acts a { font-size: .875rem; line-height: 1.4; padding: .8em .6em; } /* 44 px de alto */
+			}
+		</style>
+	</body>
+</html>

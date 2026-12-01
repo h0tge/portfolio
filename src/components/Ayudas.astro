@@ -1,0 +1,14 @@
+---
+// Ayudas de lectura de un caso: fecha y tiempo de lectura bajo el título, y «Siguiente caso» antes de la barra del cierre.
+// Se insertan en el HTML del caso ya renderizado: el tiempo sale de su texto en el build y ningún componente de caso las repite.
+import { projects } from '../data/projects.js';
+import { palabras } from '../data/palabras.js';
+const { project } = Astro.props;
+const html = await Astro.slots.render('default');
+const next = projects[(projects.findIndex((p) => p.slug === project.slug) + 1) % projects.length];
+const meta = `<p class="caso-meta">${project.when} · ${Math.max(1, Math.round(palabras(html) / 200))} min de lectura</p>`;
+const sig = `<p class="caso-sig"><a href="/proyectos/${next.slug}" data-sig="${next.slug}">Siguiente caso: ${next.name}</a></p>`;
+const put = (s: string, re: RegExp, fn: (m: string) => string) => { if (!re.test(s)) throw new Error(`Ayudas: ${project.slug} sin ${re}`); return s.replace(re, fn); };
+const out = put(put(html, /<h([12])\b[^>]*class="caso-t[^>]*>[\s\S]*?<\/h\1>/, (m) => m + meta), /<div class="mg-bar[ "]/, (m) => sig + m);
+---
+<Fragment set:html={out} />

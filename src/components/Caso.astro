@@ -1,0 +1,37 @@
+---
+// El texto de un caso de estudio. Se usa en su página (/proyectos/<slug>, con h1) y en las ventanas del escritorio 3D (h2).
+// Cada caso escrito es un componente de src/components/casos/ que pinta también su título (va dentro de su portada); los demás siguen «en preparación».
+import MercadosGalegos from './casos/MercadosGalegos.astro';
+import CS2Notifier from './casos/CS2Notifier.astro';
+import GrupoLual from './casos/GrupoLual.astro';
+import StatsValo from './casos/StatsValo.astro';
+import Ayudas from './Ayudas.astro';
+const casos = { 'mercados-galegos': MercadosGalegos, statsvalo: StatsValo, 'cs2-notifier': CS2Notifier, 'grupo-lual': GrupoLual };
+const { project, level = 2 } = Astro.props;
+const H = level === 1 ? 'h1' : 'h2';
+const Texto = casos[project.slug];
+---
+{Texto ? <Ayudas project={project}><Texto t={H} h={level === 1 ? 'h2' : 'h3'} name={project.name} /></Ayudas> : <><H class="caso-t">{project.name}</H><p>{project.what}</p><p class="note">Caso de estudio en preparación.</p></>}
+
+<style is:global>
+	/* Ayudas de lectura (Ayudas.astro): fecha y tiempo bajo el título; «Siguiente caso» sobre la barra del cierre. */
+	.mg .caso-meta { margin: clamp(1rem, 2.5cqi, 2.25rem) 0 1.25rem; font: 400 .75rem/1.5 var(--mono); color: var(--c-ink, #fff); }
+	.mg .caso-sig { position: relative; z-index: 1; max-width: none; margin: 0; padding: 0 var(--pad) 1rem; text-align: center; font: 700 1.125rem/1.4 var(--f); }
+	.mg .mg-min + .caso-sig { margin-top: calc(.5rem - clamp(1.5rem, 4cqi, 3rem)); padding-bottom: .5rem; } /* va en el relleno vacío de bajo la ventana del cierre: sigue cabiendo en una pantalla */
+	.mg .caso-sig a { display: inline-block; }
+	/* Enlaces de texto: en reposo, su raya; encima, una de 2 px que se dibuja. Los selectores ganan a los de .mg (MercadosGalegos.astro) sin depender del orden. */
+	:is(.case-body, .os-body) .mg a:not(.mg-bar a) { padding-block: 3px; text-underline-offset: .18em; background: linear-gradient(currentColor 0 0) 0 100% / 0 2px no-repeat; transition: background-size .35s var(--ease), text-decoration-color .2s; }
+	:is(.case-body, .os-body) .mg a:not(.mg-bar a):is(:focus-visible, :active) { background-size: 100% 2px; text-decoration-color: transparent; }
+	/* Botones de la barra del cierre: el relleno de «Entrar» */
+	:is(.case-body, .os-body) .mg .mg-bar a { position: relative; isolation: isolate; transition: color .2s .05s, transform 160ms var(--ease); }
+	:is(.case-body, .os-body) .mg .mg-bar a::before { content: ''; position: absolute; inset: 0; z-index: -1; border-radius: 2px; background: var(--c-fill, var(--screen)); clip-path: inset(0 100% 0 0); transition: clip-path .35s var(--ease); }
+	:is(.case-body, .os-body) .mg .mg-bar a:is(:focus-visible, :active) { color: var(--c-fill-ink, var(--ground)); }
+	:is(.case-body, .os-body) .mg .mg-bar a:is(:focus-visible, :active)::before { clip-path: inset(0 0 0 0); }
+	@media (hover: hover) and (pointer: fine) {
+		:is(.case-body, .os-body) .mg a:not(.mg-bar a):hover { background-size: 100% 2px; text-decoration-color: transparent; }
+		:is(.case-body, .os-body) .mg .mg-bar a:hover { color: var(--c-fill-ink, var(--ground)); background: rgba(255,255,255,.1); }
+		:is(.case-body, .os-body) .mg .mg-bar .mg-back:hover { background: var(--c-back-bg, #fff); }
+		:is(.case-body, .os-body) .mg .mg-bar a:hover::before { clip-path: inset(0 0 0 0); }
+	}
+	@media (prefers-reduced-motion: reduce) { :is(.case-body, .os-body) .mg a:not(.mg-bar a), :is(.case-body, .os-body) .mg .mg-bar a, :is(.case-body, .os-body) .mg .mg-bar a::before { transition: none; } }
+</style>

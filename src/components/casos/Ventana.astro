@@ -1,0 +1,14 @@
+---
+// Marco para una captura de un caso: ventana de navegador de la época o móvil. El marco es decorativo; lo que se ve lo cuenta el alt de la imagen.
+// Móvil: marco de teléfono actual (canto, isla, barra de estado del color de la cabecera de la web, botones); se mide en cqi de su propio ancho.
+// off: ventana sin foco (barra de título apagada), la que queda detrás cuando hay dos.
+const { url, title = '', movil = false, off = false } = Astro.props;
+---
+{movil
+	? <div class="ph"><div class="ph-f"><div class="ph-s"><div class="ph-sb" aria-hidden="true"><i></i></div><slot /><i class="ph-h" aria-hidden="true"></i></div></div></div>
+	: <div class:list={['bw', { off }]}>
+		<div class="bw-t" aria-hidden="true"><i class="bw-ico"></i><span>{title}</span><i class="bw-b"></i><i class="bw-b bw-max"></i><i class="bw-b bw-x"></i></div>
+		<div class="bw-a" aria-hidden="true">Dirección <span>{url}</span><em>Ir</em></div>
+		<div class="bw-v"><slot /></div>
+		<div class="bw-s" aria-hidden="true"><span>Listo</span><span>Internet</span></div>
+	</div>}

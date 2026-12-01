@@ -1,0 +1,16 @@
+---
+// «Saltar al contenido». Sin JS es un ancla normal. Con JS no toca la dirección: un ancla añadiría una entrada al historial
+// (capas.js escucha popstate, y «← Portfolio» en un caso usa history.back()). escena: destino cuando la portada es solo la escena.
+const { href, escena } = Astro.props;
+---
+<a class="skip" href={href} data-escena={escena}>Saltar al contenido</a>
+<script>
+	const a = document.querySelector<HTMLAnchorElement>('.skip')!;
+	a.addEventListener('click', (e) => {
+		e.preventDefault();
+		const id = (document.documentElement.classList.contains('escena') && a.dataset.escena) || a.hash.slice(1);
+		const t = document.getElementById(id)!;
+		if (!t.matches('a, button, [tabindex]')) t.tabIndex = -1;
+		t.focus();
+	});
+</script>

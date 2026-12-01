@@ -1,0 +1,229 @@
+---
+// Caso de estudio de CS2 Notifier.
+// Se apoya en el lenguaje de Mercados Galegos: la raíz lleva .mg y reutiliza sus ventanas, móvil, rejilla de capítulos, contador, gesto del número y barra de cierre (CSS global de MercadosGalegos.astro).
+// Aquí solo va lo propio: las capturas de Discord (parche, noticia y aviso de build, del dueño), el feed crudo, los siete pasos, las tres pasadas y las 96 comprobaciones del día.
+// Movimiento solo CSS (animation-timeline: view()): el HTML se clona en el lector y en la ventana del escritorio 3D, donde no corre script.
+import Ventana from './Ventana.astro';
+const { t: T = 'h1', h: H = 'h2', name } = Astro.props;
+const page = T === 'h1';
+const feed = 'store.steampowered.com/feeds/news/app/730/';
+const img = '/img/casos/cs2-notifier/';
+const dc = 'https://discord.com/app'; // dirección genérica, sin servidor ni canal
+const dcT = '#cs2-updates - Discord';
+const pc = (n) => ({ srcset: `${img}${n}-pc.webp 1216w, ${img}${n}-pc-xl.webp 2400w`, src: `${img}${n}-pc.webp`, width: 1216, height: 768 });
+const movil = (n) => ({ src: `${img}${n}-movil.webp`, width: 576, height: 990 });
+const lazy = (s) => ({ loading: 'lazy', decoding: 'async', sizes: `auto, ${s}` }); // como en Mercados: «auto» mide la caja real y en la ventana del escritorio 3D no baja la de 2400 px
+// La nota del 24/11/2026 tal como llega en el <description> del feed (ya sin escapar): la misma que sale en el aviso.
+const raw = '<p class="bb_paragraph">\\[ MAPS ]</p><p class="bb_paragraph">Cobblestone</p><ul class="bb_ul"><li><p class="bb_paragraph">Fixed a spot in princess tower where the bomb could be thrown out of reach</p></li><li><p class="bb_paragraph">Fixed some bad wall bang locations</p></li><li><p class="bb_paragraph">Fixes for smoother player movement throughout the level</p></li><li><p class="bb_paragraph">Fixed some bad boosts and walkable ledges</p></li><li><p class="bb_paragraph">Fixed a location at B where grenades could fall through the world</p></li><li><p class="bb_paragraph">Fixed various gaps in the world</p></li></ul><p class="bb_paragraph">\\[ MISC ]</p><ul class="bb_ul"><li><p class="bb_paragraph">Fixed third-person silent reload animations to play at correct speed</p></li><li><p class="bb_paragraph">Various stability improvements</p></li></ul>';
+const pasos = ['Descargar el feed', 'Mirar la build', 'Quedarse con lo nuevo', 'HTML a Markdown', 'Montar el mensaje', 'Enviar', 'Guardar hasta dónde llegó'];
+const pasadas = [['+0 min', 'Una noticia nueva. Se envía.', 'Guarda'], ['+15 min', 'Otra noticia. Discord falla al enviarla.', 'Se para ahí'], ['+30 min', 'Sigue desde esa. Esta vez llega.', 'Guarda']];
+---
+<div class="mg cs">
+<section class="mg-hero">
+	<div class="mg-txt">
+		<T class="caso-t">{name}</T>
+		<p class="lead">CS2 Notifier lleva las notas de parche de Counter-Strike 2 al Discord de un grupo de amigos. Es un script que escribí yo: mira las noticias cada 15 minutos, funciona solo y no cuesta nada tenerlo en marcha.</p>
+		<ul class="cap-d">
+			<li><b>15</b> minutos entre comprobaciones</li>
+			<li><b>0 €</b>: sin servidor</li>
+			<li>Al menos <b>38</b> avisos desde mayo</li>
+		</ul>
+	</div>
+	<div class="mg-stage" aria-hidden="true">
+		<div class="w1"><Ventana url={feed} title="Noticias de Counter-Strike 2" off><pre class="cs-raw">{raw}</pre></Ventana></div>
+		<div class="w2"><Ventana url={dc} title={dcT}><img {...pc('parche')} {...lazy('(min-width: 900px) 34vw, 1px')} alt="" /></Ventana></div>
+		<div class="p1"><Ventana movil><img {...movil('parche')} decoding="async" alt="" /></Ventana></div>
+	</div>
+</section>
+
+<section class="cap c-pausa">
+	<div class="cap-x">
+		<H>Para qué</H>
+		<p>Lo hice para un grupo de amigos, para tener a mano los cambios de cada parche sin ir a buscarlos a Steam. Tenía que funcionar solo y sin coste: detrás no hay ningún servidor.</p>
+	</div>
+</section>
+
+<section class="cap cs-c-pasos">
+	<div class="cap-x">
+		<H>De Steam al canal en siete pasos</H>
+		<p>Cada 15 minutos hace lo mismo. Descarga el feed de noticias de CS2 en Steam, con tres intentos si falla la red, y mira el número de build del juego. Se queda con lo que ha salido desde el último aviso, lo pasa de HTML a Markdown, monta el mensaje, lo envía y apunta hasta dónde ha llegado.</p>
+		<p>Para saber qué es nuevo guarda el enlace de la última noticia enviada, y su fecha por si ese enlace desaparece del feed. El feed trae todas las noticias del juego, no solo los parches: los parches llegan en naranja y el resto, como la de abajo, en azul.</p>
+	</div>
+	<ul class="cap-d">
+		<li>Python, con feedparser, requests y BeautifulSoup</li>
+		<li><b>3</b> intentos al descargar</li>
+	</ul>
+	<ol class="cs-flow" aria-hidden="true">
+		{pasos.map((p, i) => <li style={`--i:${i}`}><span>{i + 1}</span>{p}</li>)}
+	</ol>
+	<div class="mg-st cs-st-dos">
+		<figure>
+			<Ventana url={dc} title={dcT}><img {...pc('noticia')} {...lazy('(min-width: 900px) 40vw, 90vw')} alt="Una noticia de Counter-Strike 2 en el canal de Discord, en una tarjeta con borde azul: una captura del mapa Cobblestone nevado, el título «The Cobbled Road to Singapore» con su fecha, tres párrafos de resumen en inglés, cuatro imágenes más en cuadrícula y el botón «Leer en Steam»." /></Ventana>
+			<figcaption>Una noticia que no es un parche: tarjeta azul, resumen e imágenes.</figcaption>
+		</figure>
+		<figure class="f-movil">
+			<Ventana movil><img {...movil('noticia')} loading="lazy" decoding="async" alt="La misma noticia de Cobblestone en el móvil, con la imagen arriba, el resumen, la cuadrícula de cuatro imágenes y el botón «Leer en Steam»." /></Ventana>
+		</figure>
+	</div>
+</section>
+
+<section class="cap r cs-c-html">
+	<div class="cap-x">
+		<H>Del HTML al aviso</H>
+		<p>Steam da cada nota en HTML: párrafos, listas y unos títulos escritos entre corchetes, como <code>[ MAPS ]</code>. Un aviso de Discord no entiende HTML, solo un poco de Markdown. Cada corchete pasa a ser un encabezado con su icono, los enlaces pasan a Markdown y la primera imagen de la nota va arriba, como cabecera.</p>
+		<p>Lo que más me costó fueron las listas dentro de listas. Con el formato antiguo de Discord no se sangraban y probé varios símbolos para fingirlo. Con el nuevo son listas de verdad, con dos espacios por nivel, y el texto de una sublista ya no se repite en la línea de arriba.</p>
+		<p>Mirando una captura del canal vi dos cosas que el código mandaba y Discord no enseñaba. La fecha del pie salía como la marca <code>{'<t:…:R>'}</code> en crudo, porque Discord solo la convierte dentro del mensaje. Y el botón «Ver notas completas» no aparecía, porque la petición no pedía que el webhook enviara componentes. Pasé los avisos al formato nuevo de mensajes de Discord: la fecha va dentro y sale «hace 3 días», y el botón ya está.</p>
+	</div>
+	<ul class="cap-d">
+		<li>La misma nota, antes y después</li>
+	</ul>
+	<div class="mg-st cs-st-html">
+		<figure>
+			<Ventana url={feed} title="Noticias de Counter-Strike 2" off><pre class="cs-raw">{raw}</pre></Ventana>
+			<figcaption>La nota del 24 de noviembre tal como llega del feed de Steam.</figcaption>
+		</figure>
+		<figure class="f-movil">
+			<Ventana movil><img {...movil('parche')} loading="lazy" decoding="async" alt="La nota de parche en Discord, en el móvil: tarjeta con borde naranja, el arte de Counter-Strike 2 arriba, el título «Counter-Strike 2 Update» con «23 de noviembre de 2026 · hace 3 días», las secciones MAPS (Cobblestone) y MISC con sus listas y el botón «Ver notas completas»." /></Ventana>
+			<figcaption>Y como llega al canal, en el móvil.</figcaption>
+		</figure>
+	</div>
+</section>
+
+<section class="cap cs-c-build">
+	<div class="cap-x">
+		<H>Antes que las notas</H>
+		<p>Valve a veces saca la actualización y publica las notas un rato después. Por eso el bot mira también, en cada pasada, el número de build público de CS2. Si cambia y en el feed todavía no hay notas, manda un aviso amarillo: «CS2 se acaba de actualizar».</p>
+		<p>Cuando las notas salen no llega un mensaje nuevo: el mismo aviso se edita y se convierte en las notas. Si en 12 horas no aparece nada, se cierra como actualización sin notas. El número de build sale de una API de terceros; si se cae, no hay aviso, y las notas llegan igual.</p>
+	</div>
+	<ul class="cap-d">
+		<li>Aviso si la build cambia antes que las notas</li>
+		<li><b>12</b> horas de espera como mucho</li>
+	</ul>
+	<div class="mg-st cs-st-build">
+		<figure>
+			<Ventana url={dc} title={dcT}><img {...pc('aviso')} {...lazy('(min-width: 900px) 52vw, 90vw')} alt="El canal de Discord con dos mensajes: la nota de parche del 24 de noviembre, con su sección MISC y el botón «Ver notas completas», y debajo, el 27 de noviembre, un aviso con borde amarillo: «CS2 se acaba de actualizar», build 26879581, hace 8 minutos, «Valve todavía no ha publicado las notas. Este mensaje se actualizará solo cuando salgan»." /></Ventana>
+		</figure>
+		<figure class="f-movil">
+			<Ventana movil><img {...movil('aviso')} loading="lazy" decoding="async" alt="El mismo aviso amarillo de build en el móvil, debajo de la nota de parche anterior." /></Ventana>
+			<figcaption>El aviso, a la espera de las notas.</figcaption>
+		</figure>
+	</div>
+</section>
+
+<section class="cap cs-c-rep">
+	<div class="cap-x">
+		<H>Ni repetido ni perdido</H>
+		<p>Lo delicado es el último paso. Al principio el enlace de la última noticia solo se guardaba si todos los envíos salían bien; si uno fallaba, a los 15 minutos se volvía a mandar todo, aunque parte ya hubiera llegado. Prefería un aviso repetido a una nota perdida.</p>
+		<p>Ahora guarda después de cada noticia enviada. Si Discord falla con una, se para ahí y a los 15 minutos sigue desde esa: lo que ya llegó no se repite. Con varios canales, apunta cuáles la recibieron y solo reintenta los que fallaron. Y la primera vez ya no vuelca el feed entero: manda solo la última noticia.</p>
+	</div>
+	<ol class="cs-runs" aria-hidden="true">
+		{pasadas.map(([t, txt, st], i) => <li style={`--i:${i}`} class:list={{ no: i === 1 }}><span>{t}</span><p>{txt}</p><em>{st}</em></li>)}
+	</ol>
+</section>
+
+<section class="cap c-humo">
+	<div class="cap-x">
+		<H>Partir en vez de cortar</H>
+		<p>Con el formato nuevo, Discord admite 4.000 caracteres de texto por mensaje. Yo me quedo en 3.800 y dejo margen. Antes una nota más larga se cortaba con «...»; ahora se parte en varios mensajes seguidos, marcados «continuación 2/3», y no se pierde nada.</p>
+		<p>Pasarse sigue siendo lo peor: Discord rechaza el mensaje entero y la nota no llegaría nunca. Por eso cada parte se mide antes de enviarla y se parte por líneas, nunca a mitad de frase. Y si Discord no aceptara el formato nuevo, el bot manda lo mismo con el antiguo.</p>
+	</div>
+	<ul class="cap-d">
+		<li>Límite por mensaje: <b>4.000</b> caracteres</li>
+		<li>Cada parte: <b>3.800</b> como mucho</li>
+	</ul>
+	<div class="mg-num" aria-hidden="true"><s>4.000</s><span>3.800<em>2/3</em></span></div>
+</section>
+
+<section class="cap c-map cs-c-cron">
+<div class="mg-top">
+	<div class="mg-cnt" aria-hidden="true">
+		<span class="mg-n"></span>
+		<div class="cs-96"></div>
+		<p><span>00:00</span><span>06:00</span><span>12:00</span><span>18:00</span><span>24:00</span></p>
+	</div>
+	<div class="cap-x">
+		<H>Sin servidor</H>
+		<p>No hay ninguna máquina mía encendida. Lo ejecuta un cron de GitHub Actions cada 15 minutos, 96 veces al día. Lo que ha enviado y la última build que vio viven en dos ficheros del propio repositorio, y cuando cambian el workflow los sube con un commit. La dirección del webhook va en los secretos del repositorio, fuera del código.</p>
+		<p>El precio es que el cron de GitHub no es puntual y a veces se retrasa. Para unas notas de parche, me vale.</p>
+	</div>
+	<ul class="cap-d">
+		<li>GitHub Actions, cada <b>15</b> minutos</li>
+		<li><b>96</b> comprobaciones al día</li>
+		<li>El estado, en dos ficheros del repositorio</li>
+	</ul>
+</div>
+</section>
+
+<section class="cap c-pausa">
+	<div class="cap-x">
+		<H>Seis meses solo</H>
+		<p>De mayo a noviembre no toqué el código, y en ese tiempo mandó al menos 38 avisos sin que tuviera que mirarlo. En noviembre lo rehíce para el formato nuevo y el aviso de build.</p>
+	</div>
+</section>
+
+<div class="mg-fin cs-fin">
+	<div class="mg-bar">
+		<span class="mg-tab" aria-hidden="true"><i class="bw-ico"></i>{name}</span>
+		<a href="https://github.com/h0tge/cs-discord-updates">El código, en GitHub ↗</a>
+		{page && <a class="mg-back" href="/">← Volver al portfolio</a>}
+	</div>
+</div>
+</div>
+
+<style is:global>
+	/* El móvil, con el fondo oscuro de Discord en vez del azul de la web de Mercados */
+	.cs .ph-sb, .cs .ph-s { background: #1a1a1e; }
+
+	/* El feed crudo: el HTML de la nota en una sola línea, como lo da Steam */
+	.cs-raw { margin: 0; padding: 12px 14px; background: #fff; color: #1b1b1b; font: 400 11px/1.55 var(--mono); white-space: pre-wrap; word-break: break-all; }
+	@container (max-width: 56rem) { .cs-raw { max-height: 16.5em; overflow: clip; mask-image: linear-gradient(#000 65%, transparent); } } /* en estrecho, solo el arranque: entera ocupa dos pantallas */
+
+	/* Los siete pasos: una columna de títulos grandes, numerados, como una lista de tareas del sistema */
+	.cs-flow { margin: 3rem 0 0; padding: 0; list-style: none; }
+	.cs-flow li { display: flex; align-items: baseline; gap: 1rem; padding: .7rem 0 .8rem; border-top: 1px solid var(--c-rule); font: 800 clamp(1.6rem, 1rem + 2.6cqi, 3.1rem)/1 var(--f); font-variation-settings: 'wdth' 75; letter-spacing: -.02em; }
+	.cs-flow li:last-child { border-bottom: 1px solid var(--c-rule); }
+	.cs-flow span { flex: none; width: 2.2rem; font: 500 .8125rem/1 var(--mono); letter-spacing: 0; color: var(--cap); }
+
+	/* Las tres pasadas del cron */
+	.cs-runs { display: grid; gap: .75rem; margin: 3rem 0 0; padding: 0; list-style: none; }
+	.cs-runs li { display: grid; grid-template-columns: 4.5rem minmax(0, 1fr) auto; align-items: baseline; gap: 1rem; padding: 1rem 0; border-top: 1px solid var(--c-rule); }
+	.cs-runs span { font: 500 .8125rem/1 var(--mono); color: var(--cap); }
+	.cs-runs p { margin: 0; font-size: 1.05rem; line-height: 1.35; }
+	.cs-runs em { padding: .35em .6em; border: 1px solid #fff; font: 500 .75rem/1 var(--mono); font-style: normal; letter-spacing: .08em; text-transform: uppercase; }
+	.cs-runs .no em { border-style: dashed; opacity: .75; }
+
+	/* 96 comprobaciones: un trazo por cada cuarto de hora del día */
+	.cs .mg-n::before { --n: 96; }
+	.cs-96 { height: 28px; margin-top: 1.5rem; background: repeating-linear-gradient(90deg, #fff 0 2px, transparent 2px calc(100% / 96)); }
+	.cs .mg-cnt p { display: flex; justify-content: space-between; }
+
+	.cs .cs-fin { min-height: 0; }
+
+	@container (min-width: 56rem) {
+		.cs .cs-flow { grid-column: 7 / -1; grid-row: 1 / span 2; margin: .4rem 0 0; }
+		.cs-st-html > :first-child { grid-column: 1 / 9; }
+		.cs-st-html > .f-movil { grid-column: 6 / 10; width: auto; margin-top: 14cqi; justify-self: stretch; transform: rotateY(12deg); }
+		/* La noticia, a lo ancho bajo los pasos: ventana girada hacia el texto y el móvil delante, más abajo */
+		.cs .cs-c-pasos .cs-st-dos { grid-column: 1 / -1; grid-row: 3; position: relative; top: auto; margin: 5rem 0 0; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gutter); }
+		.cs-st-dos > :first-child { grid-column: 1 / 6; max-width: 37.5rem; transform: rotateY(14deg); transform-origin: 0 50%; } /* como mucho al ancho del párrafo y bajo él (el dueño, 2026-11-30); gira desde la izquierda: la proyección no sale de la columna */
+		.cs-st-dos > .f-movil { grid-column: 8 / 11; width: auto; margin-top: 0; justify-self: stretch; transform: rotateY(-10deg); }
+		/* El aviso de build: cascada de ventana y móvil, como el encargo de Mercados */
+		.cs-st-build > :first-child { grid-column: 1 / 9; }
+		.cs-st-build > .f-movil { grid-column: 6 / 9; width: auto; margin-top: 16cqi; justify-self: stretch; }
+		.cs .cs-c-pasos { --hb: 4.5cqi; } /* lo que sale el giro: MercadosGalegos.astro, «Ritmo» */
+		.cs .cs-c-html { --ht: 3.5cqi; --hb: 3.5cqi; }
+		.cs .cs-c-build { --ht: 3cqi; --hb: 3cqi; }
+		.cs .cs-c-rep .cs-runs { grid-column: 7 / -1; grid-row: 1 / span 2; align-self: center; margin: 0; }
+		.cs .cs-fin { min-height: 0; }
+	}
+
+	@supports (animation-timeline: view()) {
+		@media (prefers-reduced-motion: no-preference) {
+			.cs-flow li, .cs-runs li { animation: mg-rise var(--ease) both; animation-timeline: view(); animation-range: entry calc(20% + var(--i) * 10%) entry calc(70% + var(--i) * 10%); }
+			.cs-96 { animation: mg-wipe var(--ease) both; animation-timeline: --cnt; animation-range: entry 30% cover 55%; }
+		}
+		@media (prefers-reduced-motion: reduce) {
+			.cs-flow, .cs-runs { animation: mg-fade linear both; animation-timeline: view(); animation-range: entry 0% entry 60%; }
+		}
+	}
+</style>

@@ -1,0 +1,132 @@
+/* Tokens y base, compartidos por la portada y las páginas de los casos. */
+/* Fuentes autoalojadas (public/fonts/, con su licencia SIL OFL al lado): los mismos ficheros y descriptores que servían Google Fonts (Archivo v25, solo el subconjunto latin) y Fontshare (Azeret Mono). */
+@font-face { font-family: 'Archivo'; font-style: normal; font-weight: 400 800; font-stretch: 62% 125%; font-display: swap; src: url('/fonts/archivo-latin.woff2') format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Azeret Mono'; font-style: normal; font-weight: 400; font-display: swap; src: url('/fonts/azeret-mono-400.woff2') format('woff2'); }
+@font-face { font-family: 'Azeret Mono'; font-style: normal; font-weight: 500; font-display: swap; src: url('/fonts/azeret-mono-500.woff2') format('woff2'); }
+:root {
+    --ground: #0d1016;
+    --ink: #e9e6dd;
+    --muted: #8f949e;
+    --line: #232833;
+    --screen: #5b93d6;
+    --curtain: #1c47a8;
+    --f: 'Archivo', system-ui, sans-serif;
+    --mono: 'Azeret Mono', ui-monospace, Consolas, monospace;
+    --gutter: clamp(16px, 2.5vw, 40px);
+    --ease: cubic-bezier(.215, .61, .355, 1);
+    color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--ground); color: var(--ink); }
+html { -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; } /* sin el destello gris del toque (cada control tiene su :active) ni texto inflado en horizontal */
+button, a, [role="button"], .os, .stage canvas { touch-action: manipulation; } /* el toque responde al momento: sin esperar al doble toque del zoom */
+/* Controles: un toque largo no selecciona su texto ni abre el menú del enlace. Los enlaces del texto (casos, créditos) siguen siendo texto. */
+button, [role="button"], a.corner, .corner a, .case-bar a { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+/* Zonas táctiles de 44 px como mínimo sin cambiar lo que se ve: el ::after crece lo que le falte al control, centrado. */
+:is(.tr a, .btn, .case-bar button, .case-bar a, .g-new, .notes-x) { position: relative; } /* .tl ya es absoluto */
+:is(.tl, .tr a, .btn, .case-bar button, .case-bar a, .g-new, .notes-x)::after { content: ''; position: absolute; inset: min(0px, (100% - 44px) / 2); }
+body { font: 400 clamp(1.0625rem, 1rem + .2vw, 1.125rem) / 1.55 var(--f); }
+a { color: inherit; }
+:focus-visible { outline: 2px solid var(--screen); outline-offset: 3px; }
+::selection { background: var(--screen); color: var(--ground); }
+
+/* hover de objetivos primarios: la selección del escritorio */
+.sel { position: relative; }
+:is(.sel, .tl) { isolation: isolate; transition: color .2s .05s; } /* .tl («Portfolio») ya tiene posición: solo toma el relleno */
+:is(.sel, .tl)::before { content: ''; position: absolute; inset: -.08em -.25em; background: var(--screen); z-index: -1; clip-path: inset(0 100% 0 0); transition: clip-path .35s var(--ease); }
+:is(.sel, .tl):is(:focus-visible, :active)::before { clip-path: inset(0 0 0 0); }
+:is(.sel, .tl):is(:focus-visible, :active) { color: var(--ground); }
+@media (hover: hover) and (pointer: fine) { :is(.sel, .tl):hover::before { clip-path: inset(0 0 0 0); } :is(.sel, .tl):hover { color: var(--ground); } } /* en táctil el :hover se queda pegado tras el toque */
+a:active { opacity: .8; }
+
+/* «Saltar al contenido» (Saltar.astro): primera parada del tabulador, recortado hasta que recibe el foco. */
+.skip { position: fixed; left: 8px; top: 8px; z-index: 20; padding: .6em 1em; font: 600 1rem var(--f); background: var(--ink); color: var(--ground); text-decoration: none; }
+.skip:not(:focus) { clip-path: inset(50%); } /* recortado: ni se ve ni se toca, y conserva su tamaño */
+main[tabindex]:focus { outline: none; }
+
+/* La ventana del caso: la página /proyectos/<slug> y la lectura a toda pantalla desde el escritorio 3D. */
+.case { min-height: 100svh; display: flex; flex-direction: column; background: var(--ground); }
+.case-bar { position: sticky; top: 0; z-index: 3; display: flex; align-items: center; gap: 8px; height: 44px; flex: none; padding: 0 8px 0 var(--gutter); background: var(--tb, linear-gradient(#3a78e0, var(--curtain))); color: var(--tb-ink, #fff); font: 700 1rem var(--f); border-radius: 6px 6px 0 0; } /* por encima del titular de la portada del caso (.mg-txt, z-index 2), que si no pasaba sobre la barra al bajar */
+.case-bar span { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.case-bar button, .case-bar a { display: grid; place-items: center; width: 36px; height: 30px; padding: 0; border: 1px solid var(--c-bb, rgba(255,255,255,.6)); border-radius: 3px; background: rgba(255,255,255,.1); color: var(--tb-ink, #fff); font: 700 18px var(--f); text-decoration: none; cursor: pointer; }
+/* el mismo relleno que «Entrar» (.sel), en blanco sobre la barra azul; la × se llena de un rojo más hondo */
+.case-bar :is(a, button) { isolation: isolate; transition: color .2s .05s; }
+.case-bar :is(a, button)::before { content: ''; position: absolute; inset: 0; z-index: -1; border-radius: 2px; background: #fff; clip-path: inset(0 100% 0 0); transition: clip-path .35s var(--ease); }
+.case-bar .x::before { background: #8f2418; }
+.case-bar :is(a, button):active { color: var(--c-back-ink, var(--curtain)); opacity: 1; }
+.case-bar :is(a, button):active::before { clip-path: inset(0 0 0 0); }
+.case-bar .x:active { color: #fff; }
+@media (hover: hover) and (pointer: fine) { .case-bar :is(a, button):hover { color: var(--c-back-ink, var(--curtain)); } .case-bar .x:hover { color: #fff; } .case-bar :is(a, button):hover::before { clip-path: inset(0 0 0 0); } }
+.case-bar .back { width: auto; padding: 0 12px; font-size: .9375rem; }
+.case-bar .x { background: #c94a3a; color: #fff; }
+.case-bar :focus-visible { outline: 2px solid var(--tb-ink, #fff); outline-offset: 1px; }
+@media (prefers-reduced-motion: reduce) { :is(.sel, .tl), :is(.sel, .tl)::before, .case-bar :is(a, button), .case-bar :is(a, button)::before { transition: none; } }
+.case-body { flex: 1; padding: clamp(40px, 7vw, 112px) var(--gutter) 120px; }
+.case-body .caso-t { margin: 0 0 .35em -.03em; font-variation-settings: 'wdth' 75; font-weight: 800; font-size: clamp(2.6rem, 1.2rem + 5.5vw, 6.5rem); line-height: .95; letter-spacing: -.02em; }
+.case-body p { max-width: 38rem; margin: 0 0 1em; }
+.case-body .note { font: 400 .8125rem var(--mono); color: var(--muted); }
+/* Texto largo de un caso (src/components/casos/): ensayo de 38rem con los datos al margen. Se mide el hueco, no la pantalla:
+   en el móvil y en la ventana pequeña del escritorio 3D, los datos van debajo de cada capítulo. */
+.case-body, .os-body { container-type: inline-size; }
+.caso-t + .cap { margin-top: 1.5rem; }
+.cap + .cap { margin-top: clamp(3rem, 7cqi, 7rem); }
+.cap-x > :is(h2, h3) { margin: 0 0 .5em; font-variation-settings: 'wdth' 75; font-weight: 800; font-size: clamp(1.5rem, 1rem + 2.2cqi, 2.75rem); line-height: 1; letter-spacing: -.015em; }
+.cap-x p { max-width: 38rem; }
+.cap-x .lead { font-size: clamp(1.25rem, 1.05rem + .9cqi, 1.5rem); line-height: 1.4; }
+.cap-x a { text-underline-offset: 2px; }
+@media (hover: hover) and (pointer: fine) { .cap-x a:hover { color: var(--screen); text-decoration-thickness: 2px; } }
+.cap code { font: 400 .875em var(--mono); }
+.cap-x figure { margin: 2rem 0; }
+.cap-x figure img { display: block; width: 100%; height: auto; border: 1px solid color-mix(in srgb, currentColor 18%, transparent); }
+.cap-x .fig-movil { max-width: 18rem; }
+.cap-x figcaption { margin-top: .6rem; font: 400 .75rem/1.5 var(--mono); color: var(--muted); }
+.cap-d { margin: 1.25rem 0 0; padding: .9rem 0 0; list-style: none; border-top: 1px solid color-mix(in srgb, currentColor 22%, transparent); font: 400 .8125rem/1.5 var(--mono); overflow-wrap: anywhere; } /* las rutas en mono no tienen dónde partirse */
+.cap-d li + li { margin-top: .75rem; }
+.cap-d b { font-weight: 500; }
+.cap-d small { display: block; font-size: .75rem; color: var(--muted); }
+@container (min-width: 56rem) {
+    .cap { display: grid; grid-template-columns: minmax(0, 38rem) minmax(12rem, 16rem); column-gap: 4rem; align-items: start; }
+    .cap-d { margin: 0; padding: .2rem 0 0 1rem; border-top: 0; border-left: 1px solid color-mix(in srgb, currentColor 22%, transparent); }
+}
+@container (min-width: 72rem) { .cap { margin-left: calc((100cqi - 58rem) * .75); } } /* el ensayo en la col 4 de 12, como el resto de la web */
+/* «encenderse»: aparece rápido con un brillo que se asienta */
+@keyframes encender { from { opacity: 0; filter: brightness(1.25); } 60% { opacity: 1; } to { opacity: 1; filter: brightness(1); } }
+
+/* Créditos de la portada: la hoja del taco de pósits (room.js), en HTML para que se lea y los enlaces funcionen. */
+.notes { position: absolute; left: 50%; top: 50%; z-index: 4; display: flex; flex-direction: column; width: min(26rem, calc(100% - 2 * var(--gutter))); aspect-ratio: 1; max-height: calc(100% - 2 * var(--gutter)); overflow: hidden; padding: 1.2rem 1.4rem 0; background: #e9d66c; color: #2a2414; box-shadow: 0 18px 40px rgba(0,0,0,.45); transform: translate(-50%, -50%) rotate(-1.2deg); opacity: 0; visibility: hidden; transition: opacity .25s, visibility 0s .25s; }
+.notes.on { opacity: 1; visibility: visible; transition: opacity .25s; }
+.notes:focus { outline: none; }
+.notes p { margin: 0; }
+/* «Cerrar» arriba, siempre a la vista; debajo, la lista por grupos con su propio scroll */
+.notes-h { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding-bottom: .7rem; border-bottom: 1px solid rgba(42,36,20,.3); }
+.notes .notes-t { font: 800 1.5rem/1 var(--f); font-variation-settings: 'wdth' 75; letter-spacing: -.01em; }
+.notes .notes-x { min-height: 24px; padding: .3em .8em; font: 500 .75rem var(--mono); letter-spacing: .08em; text-transform: uppercase; color: inherit; background: none; border: 1px solid currentColor; border-radius: 999px; cursor: pointer; }
+.notes-b { flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; padding: .8rem 0 1.2rem; }
+.notes-g + .notes-g { margin-top: .9rem; }
+.notes .notes-l { margin-bottom: .2rem; font: 500 .6875rem var(--mono); letter-spacing: .08em; text-transform: uppercase; color: #6b5512; }
+.notes ul { margin: 0; padding: 0; list-style: none; font: 400 .8125rem/1.5 var(--f); }
+.notes .notes-lic { margin-top: .2rem; font: 400 .75rem/1.5 var(--mono); color: #4d4220; }
+.notes a { padding: 5px 9px; margin-inline: -9px; text-underline-offset: 2px; } /* 24 px de zona sin mover el texto */
+.notes :focus-visible { outline-color: #2a2414; }
+/* En táctil, una ficha de papel sujeta con chincheta que sube desde abajo y ocupa algo más de la mitad de la pantalla. */
+@media (hover: none) {
+    .notes { left: 8px; right: 8px; top: auto; bottom: 0; width: auto; height: min(56%, 30rem); aspect-ratio: auto; max-height: none; padding-top: 1.7rem; background: #f1ead8; border-radius: 3px 3px 0 0; box-shadow: 0 -10px 30px rgba(0,0,0,.45); transform: translateY(104%); transition: transform .35s var(--ease), opacity .2s, visibility 0s .35s; }
+    .notes.on { transform: none; transition: transform .35s var(--ease), opacity .2s; }
+    .notes::before { content: ''; position: absolute; left: 50%; top: .55rem; width: 14px; height: 14px; margin-left: -7px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #e58d80, #c94a3a 60%, #8d2c20); box-shadow: 0 2px 3px rgba(0,0,0,.35); }
+    .notes .notes-l { color: #7a5a14; }
+}
+/* Móvil en horizontal: la ficha, casi todo el alto, y los créditos en dos columnas (a la mitad del alto cabían 2 o 3 líneas). */
+@media (hover: none) and (max-height: 560px) {
+    .notes { height: calc(100% - 10px); padding-top: 1.3rem; }
+    .notes::before { top: .35rem; }
+    .notes-b:not(.ag-b) { display: grid; grid-template-columns: 1fr 1fr; align-content: start; gap: .9rem 2rem; }
+    .notes-g + .notes-g { margin-top: 0; }
+    .ag-b { line-height: 2.2rem; background: repeating-linear-gradient(transparent 0 calc(2.2rem - 1px), rgba(80,110,160,.35) calc(2.2rem - 1px) 2.2rem); }
+}
+/* La agenda en el móvil (room.js): la misma ficha, con lo que pone la agenda en su letra, sobre renglones. */
+.ag-b { font: 600 1.375rem/2.6rem "Segoe Print", "Bradley Hand", cursive; color: #161d2e; background: repeating-linear-gradient(transparent 0 calc(2.6rem - 1px), rgba(80,110,160,.35) calc(2.6rem - 1px) 2.6rem); }
+.ag-b ul { font: inherit; }
+.ag-b p { margin-top: 1.3rem; font-size: 1.5rem; text-decoration: underline double; text-underline-offset: 6px; }
+:is(.notes-btn, .agenda-btn, .globe-btn) { position: absolute; z-index: 3; padding: .4em .75em; font: 500 .75rem var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--ink); background: rgba(13,16,22,.72); border: 1px solid rgba(233,230,221,.25); border-radius: 999px; transform: translate(-50%, calc(-100% - 12px)); }
+:is(.notes-btn, .agenda-btn, .globe-btn):not(:focus) { width: 24px; height: 24px; padding: 0; overflow: hidden; clip-path: inset(50%); border: 0; }
+html.seated :is(.notes-btn, .agenda-btn, .globe-btn) { visibility: hidden; } /* sentado quedan fuera de la vista: el Tabulador no se para en ellos */
