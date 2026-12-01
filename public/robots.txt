@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://portfolio-jorge-wq9.pages.dev/sitemap-index.xml
+Sitemap: https://jorgeci.pages.dev/sitemap-index.xml
