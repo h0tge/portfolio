@@ -1,7 +1,7 @@
 ---
 // Caso de estudio de Grupo Lual.
 // Misma dirección de arte que Mercados Galegos: la raíz lleva también la clase .mg y reutiliza sus ventanas, su móvil, su rejilla y su movimiento
-// (los estilos de MercadosGalegos.astro son globales y viajan con Caso.astro). Aquí solo va lo propio, bajo .gl.
+// (los estilos de MercadosGalegos.astro son globales y viajan con Caso.astro). Aquí solo va lo propio, bajo .lual.
 import Ventana from './Ventana.astro';
 const { t: T = 'h1', h: H = 'h2', name } = Astro.props;
 const page = T === 'h1';
@@ -18,7 +18,7 @@ const negocios = [
 	['alquiler', 'Alquiler', 'Página de alquiler: «Alquiler de turismos y furgonetas, también de 9 plazas, en Melide y Palas de Rei», con una foto aérea de furgonetas aparcadas.'],
 ];
 ---
-<div class="mg gl">
+<div class="mg lual">
 <section class="mg-hero">
 	<div class="mg-txt">
 		<T class="caso-t">{name}</T>
@@ -41,7 +41,7 @@ const negocios = [
 	<div class="cap-x">
 		<H>El encargo</H>
 		<p>El grupo lleva en el sector desde 1978 y tiene cuatro negocios entre Melide y Palas de Rei: un taller de mecánica, chapa y pintura, la compraventa de coches de ocasión, un desguace que vende recambios y el alquiler de turismos y furgonetas. Quien entra en la web viene a por una sola de esas cosas, y casi siempre es de la zona.</p>
-		<p>Me lo encargaron en las prácticas. La primera versión la hice en Astro, pero en la empresa trabajamos en PHP, así que la pasé a PHP y comparé el texto página a página con la anterior para no perder nada por el camino. Y la regla de siempre: ningún dato inventado.</p>
+		<p>Me lo encargaron en las prácticas. La primera versión la hice en Astro, pero en la empresa trabajaban en PHP, así que la pasé a PHP y comparé el texto página a página con la anterior para no perder nada por el camino. Y la regla de siempre: ningún dato inventado.</p>
 	</div>
 	<ul class="cap-d">
 		<li>Desde <b>1978</b> en el sector</li>
@@ -159,9 +159,9 @@ const negocios = [
 
 <style is:global>
 	/* Barra de estado del móvil: la cabecera de esta web es blanca, así que fondo blanco e iconos en negro */
-	/* Aquí la raíz va como .mg.gl: «gl» a secas es también la marca de WebGL en <html> (index.astro) y el blanco llegaba a todos los casos abiertos desde el escritorio. Las reglas de maqueta .gl de abajo aún llegan: la ventana está compuesta así. */
-	.mg.gl .ph-sb { background: #fff; }
-	.mg.gl .ph-sb::before, .mg.gl .ph-sb::after { filter: invert(1); }
+	/* La raíz va como .lual, nunca .gl: «gl» es la marca de WebGL en <html> (index.astro) y sus reglas llegaban a todos los casos abiertos desde el escritorio (blanco, móviles encogidos). */
+	.mg.lual .ph-sb { background: #fff; }
+	.mg.lual .ph-sb::before, .mg.lual .ph-sb::after { filter: invert(1); }
 
 
 	/* Cuatro negocios: las cuatro páginas en cascada, la del alquiler delante y con foco */
@@ -184,7 +184,7 @@ const negocios = [
 	.gl-card b { display: block; margin: .6rem .4rem .2rem; font-weight: 700; }
 	.gl-card span { display: block; margin: 0 .4rem; color: #666; }
 
-	.gl .f-movil { width: min(17rem, 68%); justify-self: center; }
+	.lual .f-movil { width: min(17rem, 68%); justify-self: center; }
 
 	@container (min-width: 56rem) {
 		.gl-neg { grid-column: 6 / -1; grid-row: 1 / span 2; display: block; position: relative; margin: 0 0 0 2cqi; aspect-ratio: 1.15; }
@@ -193,11 +193,11 @@ const negocios = [
 		.mg .c-dato .gl-dato ul { padding-left: 2.5rem; }
 		.mg .c-dato .gl-dato li::before { left: calc(-2.5rem - 1px); width: 2.5rem; }
 		.gl-msg { grid-column: 7 / -1; grid-row: 1 / span 2; align-self: center; margin: 0; }
-		.gl .c-enc { --ht: 3.5cqi; --hb: 3.5cqi; } /* lo que sale el giro: MercadosGalegos.astro, «Ritmo» */
+		.lual .c-enc { --ht: 3.5cqi; --hb: 3.5cqi; } /* lo que sale el giro: MercadosGalegos.astro, «Ritmo» */
 		.mg .c-404 .mg-st > figure { transform: none; }
-		.gl .c-cook .mg-st { justify-items: center; }
-		.gl .c-cook .f-movil { width: min(17rem, 50%); }
-		.gl .c-cook .mg-st figcaption { margin-left: 0; }
+		.lual .c-cook .mg-st { justify-items: center; }
+		.lual .c-cook .f-movil { width: min(17rem, 50%); }
+		.lual .c-cook .mg-st figcaption { margin-left: 0; }
 	}
 
 	@supports (animation-timeline: view()) {

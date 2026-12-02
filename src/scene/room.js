@@ -1005,7 +1005,7 @@ export async function mount(stage, progress) { // progress(url, bytes): lo que l
 
   /* ---------- pantalla: el escritorio de la época, dibujado por nosotros ---------- */
   await document.fonts.load('600 24px Archivo').catch(() => {});
-  const icons = [ // dos columnas alineadas (3 y 2): cada icono ocupa 192×150 desde (x, y−26), lo bastante para el dedo en el móvil (≥ 44 px en 360); el juego, en os.js
+  const icons = [ // dos columnas alineadas (3 y 3): cada icono ocupa 192×150 desde (x, y−26), lo bastante para el dedo en el móvil (≥ 44 px en 360); el juego, en os.js
     { name: 'Mercados Galegos', slug: 'mercados-galegos', x: 24, y: 30, draw: (g, x, y) => { // puesto de mercado: mostrador con fruta bajo un toldo de rayas
       g.fillStyle = '#6b4630'; for (const dx of [5, 47]) g.fillRect(x + dx, y + 18, 4, 24);
       for (let i = 0; i < 6; i++) { g.fillStyle = ['#e8963a', '#7fae3f', '#e8c64a'][i >> 1]; g.beginPath(); g.arc(x + 11.5 + i * 6.6, y + 38 - (i % 2) * 3, 4.5, 0, 7); g.fill(); }
@@ -1017,6 +1017,10 @@ export async function mount(stage, progress) { // progress(url, bytes): lo que l
       g.fillStyle = '#2f9c95'; g.fill(new Path2D(`M${x} ${y + 40}V${y + 28}Q${x} ${y + 23} ${x + 8} ${y + 22}L${x + 17} ${y + 10}H${x + 39}L${x + 47} ${y + 22}Q${x + 56} ${y + 24} ${x + 56} ${y + 30}V${y + 40}Z`));
       g.fillStyle = '#e9e6dd'; g.fill(new Path2D(`M${x + 13} ${y + 22}L${x + 20} ${y + 14}H${x + 26}V${y + 22}ZM${x + 30} ${y + 14}H${x + 37}L${x + 43} ${y + 22}H${x + 30}Z`));
       for (const cx of [x + 13, x + 43]) { g.fillStyle = '#1b2a4a'; g.beginPath(); g.arc(cx, y + 40, 8, 0, 7); g.fill(); g.fillStyle = '#e9e6dd'; g.beginPath(); g.arc(cx, y + 40, 3, 0, 7); g.fill(); } } },
+    { name: 'Excursiones por QR', slug: 'excursiones-qr', x: 248, y: 330, draw: (g, x, y) => { // código QR: tres esquinas y unos módulos
+      g.fillStyle = '#f4f1ea'; g.fillRect(x, y, 56, 56); g.fillStyle = '#1b2a4a';
+      for (const [a, b] of [[4, 4], [34, 4], [4, 34]]) { g.fillRect(x + a, y + b, 18, 18); g.fillStyle = '#f4f1ea'; g.fillRect(x + a + 3, y + b + 3, 12, 12); g.fillStyle = '#1b2a4a'; g.fillRect(x + a + 6, y + b + 6, 6, 6); }
+      for (const [a, b] of [[26, 4], [26, 14], [4, 26], [14, 26], [26, 26], [34, 26], [44, 30], [26, 36], [36, 40], [46, 46], [30, 46]]) g.fillRect(x + a, y + b, 6, 6); } },
   ];
   const pad = (n) => String(n).padStart(2, '0');
   // Fondo de pantalla: un prado verde bajo un cielo azul con nubes, pintado por nosotros.

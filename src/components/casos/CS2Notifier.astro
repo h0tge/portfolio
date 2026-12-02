@@ -47,7 +47,6 @@ const pasadas = [['+0 min', 'Una noticia nueva. Se envía.', 'Guarda'], ['+15 mi
 	<div class="cap-x">
 		<H>De Steam al canal en siete pasos</H>
 		<p>Cada 15 minutos hace lo mismo. Descarga el feed de noticias de CS2 en Steam, con tres intentos si falla la red, y mira el número de build del juego. Se queda con lo que ha salido desde el último aviso, lo pasa de HTML a Markdown, monta el mensaje, lo envía y apunta hasta dónde ha llegado.</p>
-		<p>Para saber qué es nuevo guarda el enlace de la última noticia enviada, y su fecha por si ese enlace desaparece del feed. El feed trae todas las noticias del juego, no solo los parches: los parches llegan en naranja y el resto, como la de abajo, en azul.</p>
 	</div>
 	<ul class="cap-d">
 		<li>Python, con feedparser, requests y BeautifulSoup</li>
@@ -56,6 +55,9 @@ const pasadas = [['+0 min', 'Una noticia nueva. Se envía.', 'Guarda'], ['+15 mi
 	<ol class="cs-flow" aria-hidden="true">
 		{pasos.map((p, i) => <li style={`--i:${i}`}><span>{i + 1}</span>{p}</li>)}
 	</ol>
+	<div class="cap-x cs-x2">
+		<p>Para saber qué es nuevo guarda el enlace de la última noticia enviada, y su fecha por si ese enlace desaparece del feed. El feed trae todas las noticias del juego, no solo los parches: los parches llegan en naranja y el resto, como la de la captura, en azul.</p>
+	</div>
 	<div class="mg-st cs-st-dos">
 		<figure>
 			<Ventana url={dc} title={dcT}><img {...pc('noticia')} {...lazy('(min-width: 900px) 40vw, 90vw')} alt="Una noticia de Counter-Strike 2 en el canal de Discord, en una tarjeta con borde azul: una captura del mapa Cobblestone nevado, el título «The Cobbled Road to Singapore» con su fecha, tres párrafos de resumen en inglés, cuatro imágenes más en cuadrícula y el botón «Leer en Steam»." /></Ventana>
@@ -198,19 +200,21 @@ const pasadas = [['+0 min', 'Una noticia nueva. Se envía.', 'Guarda'], ['+15 mi
 	.cs .mg-cnt p { display: flex; justify-content: space-between; }
 
 	.cs .cs-fin { min-height: 0; }
+	.cs-x2 { margin-top: 2.5rem; }
 
 	@container (min-width: 56rem) {
 		.cs .cs-flow { grid-column: 7 / -1; grid-row: 1 / span 2; margin: .4rem 0 0; }
 		.cs-st-html > :first-child { grid-column: 1 / 9; }
 		.cs-st-html > .f-movil { grid-column: 6 / 10; width: auto; margin-top: 14cqi; justify-self: stretch; transform: rotateY(12deg); }
-		/* La noticia, a lo ancho bajo los pasos: ventana girada hacia el texto y el móvil delante, más abajo */
-		.cs .cs-c-pasos .cs-st-dos { grid-column: 1 / -1; grid-row: 3; position: relative; top: auto; margin: 5rem 0 0; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gutter); }
-		.cs-st-dos > :first-child { grid-column: 1 / 6; max-width: 37.5rem; transform: rotateY(14deg); transform-origin: 0 50%; } /* como mucho al ancho del párrafo y bajo él (el dueño, 2026-11-30); gira desde la izquierda: la proyección no sale de la columna */
-		.cs-st-dos > .f-movil { grid-column: 8 / 11; width: auto; margin-top: 0; justify-self: stretch; transform: rotateY(-10deg); }
+		/* La noticia, bajo los pasos y al lado del párrafo que la explica: cascada de ventana y móvil, como el aviso de build */
+		.cs .cs-c-pasos .cs-x2 { grid-row: 3; align-self: center; margin-top: 5rem; }
+		.cs .cs-c-pasos .cs-st-dos { grid-row: 3; margin-top: 5rem; }
+		.cs-st-dos > :first-child { grid-column: 1 / 9; }
+		.cs-st-dos > .f-movil { grid-column: 6 / 9; width: auto; margin-top: 16cqi; justify-self: stretch; }
 		/* El aviso de build: cascada de ventana y móvil, como el encargo de Mercados */
 		.cs-st-build > :first-child { grid-column: 1 / 9; }
 		.cs-st-build > .f-movil { grid-column: 6 / 9; width: auto; margin-top: 16cqi; justify-self: stretch; }
-		.cs .cs-c-pasos { --hb: 4.5cqi; } /* lo que sale el giro: MercadosGalegos.astro, «Ritmo» */
+		.cs .cs-c-pasos { --hb: 3cqi; } /* lo que sale el giro: MercadosGalegos.astro, «Ritmo» */
 		.cs .cs-c-html { --ht: 3.5cqi; --hb: 3.5cqi; }
 		.cs .cs-c-build { --ht: 3cqi; --hb: 3cqi; }
 		.cs .cs-c-rep .cs-runs { grid-column: 7 / -1; grid-row: 1 / span 2; align-self: center; margin: 0; }

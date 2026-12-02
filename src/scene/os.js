@@ -10,7 +10,7 @@
 import { capa, marcar } from './capas.js';
 const N = 9, M = 10; // tamaño del juego: cuadrícula N×N con M minas
 const GAME = { name: 'Buscaminas', // el nombre sale solo de aquí
-  slug: 'buscaminas', x: 248, y: 180, game: true }; // en la segunda columna, bajo Grupo Lual: los otros cuatro, en room.js
+  slug: 'buscaminas', x: 248, y: 180, game: true }; // en la segunda columna, bajo Grupo Lual: los otros cinco, en room.js
 const ART = [ // el icono (56×56): se usa como SVG en el HTML y como Path2D en la pantalla pintada
   ['M6 0h44a6 6 0 0 1 6 6v44a6 6 0 0 1-6 6H6a6 6 0 0 1-6-6V6a6 6 0 0 1 6-6z', '#1c47a8'],
   [[0, 1, 2, 3, 5, 6, 7, 8].map((k) => `M${5 + (k % 3) * 16} ${5 + (k / 3 | 0) * 16}h14v14h-14z`).join(''), '#3a78e0'],

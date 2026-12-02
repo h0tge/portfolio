@@ -203,23 +203,24 @@ const cursor = '<path d="M1 1v16.5l4-3.9 2.7 6.2 2.8-1.2-2.7-6.1H13z" fill="#fff
 	.mg { --vh: 100svh; --bar: 44px; /* alto de la vista y barra del lector; en la ventana, los de la ventana (abajo) */ --ease: cubic-bezier(0.23, 1, 0.32, 1); /* ease-out fuerte de Emil Kowalski (review-animations, STANDARDS), solo en el caso */ --pad: var(--gutter); --cap: rgba(255,255,255,.8); --sh: 0 1px 1px rgba(4,14,48,.25), 0 10px 24px -6px rgba(4,14,48,.45), 0 34px 70px -18px rgba(4,14,48,.6); overflow-x: clip; padding: 0 var(--pad); color: var(--c-ink, #fff); background: var(--c-bgimg, linear-gradient(170deg, #2f6fd8, var(--curtain) 60%)) top / 100% min(70rem, var(--vh)) no-repeat, var(--c-bg, var(--curtain)); }
 	/* Colores por caso (docs/bocetos/casos-colores.html). Mercados no define nada: se queda con el valor de reserva de cada var(), su azul.
 	   Las variables van también en el contenedor y en las barras de la ventana, del lector y de la página (base.css, index.astro). Va después de .mg para ganarle --cap y --sh. */
-	:is(.mg.gl, :is(.case, .case-body, .os-win, .os-body):has(.mg.gl)) { --c-bg: #fff; --c-bgimg: none; --c-ink: #1b1b1b; --c-head: #111; --c-num: #e30613; --c-rule: #e30613; --c-link: #e30613; --c-ul: #e30613; --cap: rgba(27,27,27,.8);
+	:is(.mg.lual, :is(.case, .case-body, .os-win, .os-body):has(.mg.lual)) { --c-bg: #fff; --c-bgimg: none; --c-ink: #1b1b1b; --c-head: #111; --c-num: #e30613; --c-rule: #e30613; --c-link: #e30613; --c-ul: #e30613; --cap: rgba(27,27,27,.8);
 		--sh: 0 1px 1px rgba(0,0,0,.08), 0 10px 24px -6px rgba(0,0,0,.16), 0 34px 70px -18px rgba(0,0,0,.24);
 		--tb: linear-gradient(#fdfdfe, #dcdce4 12%, #c6c6d2 52%, #b9b9c6 88%, #d2d2dc); --tb-ink: #1b1b1b; --tb-ts: none; --tbb: linear-gradient(135deg, #fdfdfe, #d2d2dc 60%, #b4b4c2); --tbb-ink: #333;
 		--tb-off: linear-gradient(#f4f4f6, #e6e6ea); --tb-off-ink: #8a8a92; --tbb-off: #dcdce2; --bw-line: #8a8a96;
 		--c-tab: rgba(0,0,0,.08); --c-bb: #6e6e7a; --c-back-bg: #fff; --c-back-ink: #111; --c-barsh: rgba(0,0,0,.1); --c-fill: #e30613; --c-fill-ink: #fff; }
-	:is(.mg:is(.sv, .cs), :is(.case, .case-body, .os-win, .os-body):has(.mg:is(.sv, .cs))) { --c-ink: #ededed; --c-head: #fff; --c-ul: currentColor; --cap: rgba(237,237,237,.8);
+	:is(.mg:is(.sv, .cs, .qr), :is(.case, .case-body, .os-win, .os-body):has(.mg:is(.sv, .cs, .qr))) { --c-ink: #ededed; --c-head: #fff; --c-ul: currentColor; --cap: rgba(237,237,237,.8);
 		--sh: 0 1px 1px rgba(0,0,0,.4), 0 10px 24px -6px rgba(0,0,0,.6), 0 34px 70px -18px rgba(0,0,0,.75);
 		--tb: linear-gradient(#6a6d75, #3d4048 12%, #2c2e34 52%, #24262b 88%, #34363d); --tbb: linear-gradient(135deg, #6a6d75, #3d4048 60%, #2a2c31);
 		--tb-off: linear-gradient(#8a8d94, #70737b 40%, #63666e); --tb-off-ink: #d4d6da; --tbb-off: #7c7f86; --bw-line: #000;
 		--c-tab: rgba(0,0,0,.35); --c-bb: rgba(255,255,255,.5); --c-back-bg: #ededed; --c-back-ink: #111; --c-barsh: rgba(0,0,0,.4); }
 	:is(.mg.sv, :is(.case, .case-body, .os-win, .os-body):has(.mg.sv)) { --c-bg: #0f0f0f; --c-bgimg: linear-gradient(170deg, #3a1216, #0f0f0f 60%); --c-num: #ff5c66; --c-rule: #ff5c66; --c-link: #ff5c66; --c-fill: #ff5c66; --c-fill-ink: #0f0f0f; }
 	:is(.mg.cs, :is(.case, .case-body, .os-win, .os-body):has(.mg.cs)) { --c-bg: #1a1a1e; --c-bgimg: linear-gradient(170deg, #3d2c14, #1a1a1e 60%); --c-num: #de9b35; --c-rule: #de9b35; --c-link: #de9b35; --c-fill: #de9b35; --c-fill-ink: #1a1a1e; }
-	.mg.gl ::selection, :is(.case, .os-win):has(.mg.gl) ::selection { background: #e30613; color: #fff; }
+	:is(.mg.qr, :is(.case, .case-body, .os-win, .os-body):has(.mg.qr)) { --qr: #b4b8c0; /* neutro provisional (Excursiones por QR): cambiar solo este color */ --c-bg: #18191c; --c-bgimg: linear-gradient(170deg, #2e3035, #18191c 60%); --c-num: var(--qr); --c-rule: var(--qr); --c-link: var(--qr); --c-fill: var(--qr); --c-fill-ink: #18191c; }
+	.mg.lual ::selection, :is(.case, .os-win):has(.mg.lual) ::selection { background: #e30613; color: #fff; }
 	.mg.sv ::selection, :is(.case, .os-win):has(.mg.sv) ::selection { background: #ff5c66; color: #0f0f0f; }
 	.mg.cs ::selection, :is(.case, .os-win):has(.mg.cs) ::selection { background: #de9b35; color: #1a1a1e; }
-	.mg.gl .caso-t::before { content: ''; display: block; width: .5em; height: .045em; margin: 0 0 .22em .04em; background: #e30613; } /* la rayita roja de los títulos de grupolual.es */
-	.mg.gl .mg-min { --sh: 0 1px 1px rgba(0,0,0,.08), 0 6px 14px -8px rgba(0,0,0,.24); } /* sombra corta en el cierre: la larga oscurecía el fondo de «Siguiente caso» y el rojo bajaba a 3,8:1 */
+	.mg.lual .caso-t::before { content: ''; display: block; width: .5em; height: .045em; margin: 0 0 .22em .04em; background: #e30613; } /* la rayita roja de los títulos de grupolual.es */
+	.mg.lual .mg-min { --sh: 0 1px 1px rgba(0,0,0,.08), 0 6px 14px -8px rgba(0,0,0,.24); } /* sombra corta en el cierre: la larga oscurecía el fondo de «Siguiente caso» y el rojo bajaba a 3,8:1 */
 	/* StatsValo: sus líneas se pintan desde aquí */
 	.mg.sv .sv-flow :is(ol, li, li > i) { border-color: var(--c-rule); }
 	.mg.sv .sv-flow li > i::after { border-left-color: var(--c-rule); }
@@ -361,7 +362,6 @@ const cursor = '<path d="M1 1v16.5l4-3.9 2.7 6.2 2.8-1.2-2.7-6.1H13z" fill="#fff
 		/* Ritmo: las ventanas giradas pintan hasta 4,5cqi fuera de su capítulo y content-visibility las recortaba (a 1920, la barra de título). Cada capítulo lleva 5cqi de relleno arriba y abajo y el margen descuenta los dos. --ht y --hb: lo que su escena girada sale por arriba y por abajo, para que el hueco visible entre capítulos sea el mismo con giro o sin él. */
 		.mg > .cap { padding-block: calc(5cqi + var(--ht, 0px)) calc(5cqi + var(--hb, 0px)); margin-top: calc(clamp(5rem, 12cqi, 11rem) - 10cqi); }
 		.mg > .mg-bleed + .cap { margin-top: calc(clamp(5rem, 12cqi, 11rem) - 5cqi); }
-		.mg > .c-pausa { margin-top: calc(clamp(7rem, 18cqi, 16rem) - 10cqi); padding-bottom: calc(clamp(2rem, 6cqi, 6rem) + 5cqi); }
 		.mercados .mg-hero .caso-t, .sv .mg-hero .caso-t { font-size: calc(1rem + 8.4cqi); } /* «Mercados» es la palabra más larga de los titulares: más pequeña, no pisa la ventana ni el móvil de la portada */
 		.mercados :is(.c-enc, .c-idi) { --ht: 3.5cqi; --hb: 3.5cqi; }
 		.mercados .c-map { --hb: 2cqi; }
@@ -408,8 +408,10 @@ const cursor = '<path d="M1 1v16.5l4-3.9 2.7 6.2 2.8-1.2-2.7-6.1H13z" fill="#fff
 		/* La prueba de humo: texto a la izquierda, el gesto grande a la derecha */
 		.mg .c-humo .mg-num { grid-column: 7 / -1; grid-row: 1 / span 2; align-self: center; margin: 0; padding-left: 2cqi; } /* sin sticky: la línea de tiempo view() se pararía mientras está pegado */
 
-		/* La pausa: columnas 4 a 9, sin escena */
-		.mg .c-pausa .cap-x, .mg .c-pausa .cap-d { grid-column: 4 / 10; }
+		/* La pausa, sin escena: el titular a la izquierda y el texto a la derecha, como «Sin servidor» (centrada quedaba suelta: el dueño, 2026-12-01) */
+		.mg .c-pausa .cap-x { display: contents; }
+		.mg .c-pausa .cap-x > :is(h2, h3) { grid-column: 1 / 6; grid-row: 1 / span 2; }
+		.mg .c-pausa .cap-x > :not(h2, h3), .mg .c-pausa .cap-d { grid-column: 7 / -1; grid-row: auto; }
 
 		.st-chat > figure { grid-column: 1 / -1; }
 		.mg .c-chat .mg-st { position: relative; top: auto; margin-top: 4rem; }

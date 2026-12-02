@@ -6,7 +6,7 @@ import { palabras } from '../data/palabras.js';
 const { project } = Astro.props;
 const html = await Astro.slots.render('default');
 const next = projects[(projects.findIndex((p) => p.slug === project.slug) + 1) % projects.length];
-const meta = `<p class="caso-meta">${project.when} · ${Math.max(1, Math.round(palabras(html) / 200))} min de lectura</p>`;
+const meta = `<p class="caso-meta">${project.when} · <span class="nw">${Math.max(1, Math.round(palabras(html) / 200))} min de lectura</span></p>`;
 const sig = `<p class="caso-sig"><a href="/proyectos/${next.slug}" data-sig="${next.slug}">Siguiente caso: ${next.name}</a></p>`;
 const put = (s: string, re: RegExp, fn: (m: string) => string) => { if (!re.test(s)) throw new Error(`Ayudas: ${project.slug} sin ${re}`); return s.replace(re, fn); };
 const out = put(put(html, /<h([12])\b[^>]*class="caso-t[^>]*>[\s\S]*?<\/h\1>/, (m) => m + meta), /<div class="mg-bar[ "]/, (m) => sig + m);

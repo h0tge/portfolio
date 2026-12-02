@@ -5,8 +5,9 @@ import MercadosGalegos from './casos/MercadosGalegos.astro';
 import CS2Notifier from './casos/CS2Notifier.astro';
 import GrupoLual from './casos/GrupoLual.astro';
 import StatsValo from './casos/StatsValo.astro';
+import ExcursionesQR from './casos/ExcursionesQR.astro';
 import Ayudas from './Ayudas.astro';
-const casos = { 'mercados-galegos': MercadosGalegos, statsvalo: StatsValo, 'cs2-notifier': CS2Notifier, 'grupo-lual': GrupoLual };
+const casos = { 'mercados-galegos': MercadosGalegos, statsvalo: StatsValo, 'cs2-notifier': CS2Notifier, 'grupo-lual': GrupoLual, 'excursiones-qr': ExcursionesQR };
 const { project, level = 2 } = Astro.props;
 const H = level === 1 ? 'h1' : 'h2';
 const Texto = casos[project.slug];
@@ -16,6 +17,7 @@ const Texto = casos[project.slug];
 <style is:global>
 	/* Ayudas de lectura (Ayudas.astro): fecha y tiempo bajo el título; «Siguiente caso» sobre la barra del cierre. */
 	.mg .caso-meta { margin: clamp(1rem, 2.5cqi, 2.25rem) 0 1.25rem; font: 400 .75rem/1.5 var(--mono); color: var(--c-ink, #fff); }
+	.mg .caso-meta .nw { white-space: nowrap; }
 	.mg .caso-sig { position: relative; z-index: 1; max-width: none; margin: 0; padding: 0 var(--pad) 1rem; text-align: center; font: 700 1.125rem/1.4 var(--f); }
 	.mg .mg-min + .caso-sig { margin-top: calc(.5rem - clamp(1.5rem, 4cqi, 3rem)); padding-bottom: .5rem; } /* va en el relleno vacío de bajo la ventana del cierre: sigue cabiendo en una pantalla */
 	.mg .caso-sig a { display: inline-block; }

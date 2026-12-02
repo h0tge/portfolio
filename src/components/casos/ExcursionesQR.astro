@@ -1,0 +1,140 @@
+---
+// Caso de estudio de Excursiones por QR.
+import Ventana from './Ventana.astro';
+const { t: T = 'h1', h: H = 'h2', name } = Astro.props;
+const page = T === 'h1';
+const img = '/img/casos/excursiones-qr/';
+const xl = (n) => ({ srcset: `${img}${n}.webp 1216w, ${img}${n}-xl.webp 2400w`, src: `${img}${n}.webp`, width: 1216, height: 768 });
+const portada = xl('portada');
+const movil = { src: `${img}portada-movil.webp`, width: 576, height: 990 };
+const web = 'https://hotel.example/es';
+const webEn = 'https://hotel.example/en';
+const webPanel = 'https://hotel.example/panel';
+const lazy = (s) => ({ loading: 'lazy', decoding: 'async', sizes: `auto, ${s}` });
+const hero = page ? { fetchpriority: 'high', decoding: 'async', sizes: '(min-width: 900px) 62vw, 80vw' } : lazy('(min-width: 900px) 62vw, 80vw');
+const fig = lazy('(min-width: 900px) 56vw, 90vw');
+---
+<div class="mg qr">
+<section class="mg-hero">
+	<div class="mg-txt">
+		<T class="caso-t">{name}</T>
+		<p class="lead">Excursiones por QR es una plantilla para que un hotel venda sus excursiones: el huésped escanea un código en la habitación, elige y paga desde el móvil, sin crearse una cuenta. La hice durante mis prácticas en Codebit y se adapta a cada hotel que la contrate.</p>
+		<ul class="cap-d">
+			<li><b>3</b> partes: huésped, hotel y empresas</li>
+			<li><b>2</b> idiomas para el huésped</li>
+			<li>Sin cuenta para contratar</li>
+			<li>Blazor y .NET</li>
+		</ul>
+	</div>
+	<div class="mg-stage" aria-hidden="true">
+		<div class="w1"><Ventana url={web} title={name}><img {...portada} {...hero} alt="" /></Ventana></div>
+		<div class="p1"><Ventana movil><img {...movil} {...lazy('17rem')} alt="" /></Ventana></div>
+	</div>
+</section>
+
+<section class="cap r">
+	<div class="cap-x">
+		<H>El encargo</H>
+		<p>Muchos hoteles venden excursiones en recepción, con folletos y llamadas. La idea es que el huésped lo haga solo desde su habitación, en menos de un minuto, y que el hotel se lleve una comisión por cada venta y algo más por el espacio de anuncios.</p>
+		<p>No es la web de un hotel concreto: es una plantilla. Cada hotel que la contrata tiene su propia instalación, y darlo de alta es rellenar la configuración (nombre, logo, colores, contacto), no programar.</p>
+	</div>
+	<ul class="cap-d">
+		<li>Una instalación por hotel</li>
+		<li>Alta de un hotel: configurar, no programar</li>
+	</ul>
+	<div class="mg-st">
+		<figure>
+			<Ventana url={`${webPanel}/excursiones`} title={name}><img {...xl('excursiones')} {...fig} alt="Panel de gestión de excursiones del Hotel Ría Azul: tabla con las 12 actividades a la venta, empresa organizadora, precio adulto, porcentaje de comisión, salidas de los próximos 7 días y botón para crear una nueva excursión." /></Ventana>
+			<figcaption>El catálogo del hotel en el panel: precios, empresa y comisión de cada actividad.</figcaption>
+		</figure>
+	</div>
+</section>
+
+<section class="cap">
+	<div class="cap-x">
+		<H>Un solo QR para todo el hotel</H>
+		<p>Un código distinto por habitación obliga a imprimir y mantener cientos de carteles. Preferí uno solo para todo el hotel: al contratar, el huésped escribe su número de habitación y la web lo comprueba contra la lista del hotel. Si no existe, se lo dice antes de pagar.</p>
+		<p>La portada va directa al grano: lo que sale hoy, filtros por tipo y, en cada excursión, sus próximas horas como botones. Está en castellano y en inglés, y se ve en el idioma del móvil.</p>
+	</div>
+	<ul class="cap-d">
+		<li><b>1</b> QR para todas las habitaciones</li>
+		<li>Castellano e inglés</li>
+	</ul>
+	<div class="mg-st">
+		<figure>
+			<Ventana url={webEn} title={name}><img {...xl('portada-en')} {...fig} alt="La misma portada del huésped en inglés: buscador, filtros por categoría, salidas de hoy y tarjetas de excursiones con precio y duración." /></Ventana>
+			<figcaption>La portada del huésped en inglés, con el mismo catálogo y selector de idioma arriba.</figcaption>
+		</figure>
+	</div>
+</section>
+
+<section class="cap r">
+	<div class="cap-x">
+		<H>Nunca más plazas de las que hay</H>
+		<p>Una barca tiene las plazas que tiene. Si dos huéspedes pagan a la vez la última, uno se queda en tierra con el dinero cobrado. Por eso, al pulsar «Pagar», la plantilla aparta las plazas durante quince minutos en una operación que no deja colarse a nadie, y solo después habla con el banco.</p>
+		<p>Lo probé con cientos de compras a la vez. A la primera fallaba: la base de datos se bloqueaba por una opción que no hacía falta. Al quitarla, 300 clientes simultáneos acabaron sin errores y sin una plaza de más.</p>
+	</div>
+	<ul class="cap-d">
+		<li>Plazas apartadas <b>15</b> min mientras se paga</li>
+		<li><b>300</b> compras a la vez, ninguna de más</li>
+	</ul>
+	<div class="mg-st">
+		<figure>
+			<Ventana url={`${web}/excursion/1`} title={name}><img {...xl('ficha')} {...fig} alt="Ficha de la excursión Paseo en barco al atardecer: fotografía grande, descripción y selector lateral de próximas salidas con fecha, hora, plazas libres y botón Reservar." /></Ventana>
+			<figcaption>La ficha de una excursión: cada hora enseña las plazas que quedan.</figcaption>
+		</figure>
+	</div>
+</section>
+
+<section class="cap">
+	<div class="cap-x">
+		<H>El pago lo confirma el banco, no el navegador</H>
+		<p>El móvil del huésped puede quedarse sin cobertura justo después de pagar. Si la reserva dependiera de que vuelva a la web, habría cobros sin reserva. Así que la confirmación llega por otro camino: Stripe avisa al servidor con un mensaje firmado, y solo entonces la reserva pasa a pagada y salen los correos al huésped y a la empresa.</p>
+		<p>Si el mismo aviso llega dos veces, se cuenta una. Y los importes van en céntimos enteros: nada de decimales que se redondean solos.</p>
+	</div>
+	<ul class="cap-d">
+		<li>Avisos de pago firmados, una sola vez</li>
+		<li>Dinero en céntimos enteros</li>
+	</ul>
+	<div class="mg-st">
+		<figure>
+			<Ventana url={`${web}/contratar/2`} title={name}><img {...xl('contratar')} {...fig} alt="Pantalla Tu reserva: contador de adultos y niños, formulario con nombre, email, teléfono y número de habitación, política de cancelación y resumen lateral con el importe total y el botón Pagar." /></Ventana>
+			<figcaption>El paso de reserva: número de personas, habitación y pago directo sin cuenta.</figcaption>
+		</figure>
+	</div>
+</section>
+
+<section class="cap r">
+	<div class="cap-x">
+		<H>Un panel para recepción</H>
+		<p>Quien lo usa a diario no es técnico: es recepción, con cola en el mostrador. El panel abre en «hoy»: la próxima salida con su lista de pasajeros, la ocupación del día y las cancelaciones pendientes de devolver. Dirección ve además ventas, comisión y estadísticas; cada empresa, solo sus reservas.</p>
+		<p>Los anuncios también se cuentan con cuidado: una impresión vale si se ve la mitad del anuncio durante un segundo, y a cada visitante se le cuenta una vez al día sin guardar cookies.</p>
+	</div>
+	<ul class="cap-d">
+		<li>Perfiles de dirección, recepción y empresa</li>
+		<li>Anuncios medidos sin cookies</li>
+	</ul>
+	<div class="mg-st">
+		<figure>
+			<Ventana url={webPanel} title={name}><img {...xl('panel-hoy')} {...fig} alt="Portada Hoy del panel del hotel: tarjeta de la próxima salida con barra de plazas ocupadas, botón Imprimir lista, tabla de pasajeros con habitación y código, y bloque de cancelaciones pendientes de devolver." /></Ventana>
+			<figcaption>La portada «Hoy» del panel: próxima salida, lista de pasajeros y devoluciones pendientes.</figcaption>
+		</figure>
+	</div>
+</section>
+
+<div class="mg-fin">
+	<p class="mg-res">Dejé lista una muestra funcional con un hotel de ejemplo y doce excursiones.</p>
+	<div class="mg-min" aria-hidden="true"><Ventana url={`${webPanel}/estadisticas`} title={name}><img {...xl('estadisticas')} {...lazy('(min-width: 900px) 76vw, 92vw')} alt="" /></Ventana></div>
+	<div class="mg-bar">
+		<span class="mg-tab" aria-hidden="true"><i class="bw-ico"></i>{name}</span>
+		{page && <a class="mg-back" href="/">← Volver al portfolio</a>}
+	</div>
+</div>
+</div>
+
+<style is:global>
+	@container (min-width: 56rem) {
+		.mg.qr .mg-hero .caso-t { font-size: calc(1rem + 6.2cqi); } /* «Excursiones» es más larga que «Mercados» (MercadosGalegos.astro): así no pisa la ventana */
+		.mg.qr .mg-stage .p1, .os-body .mg.qr .mg-stage .p1 { left: auto; right: 2%; top: 10cqi; }
+	}
+</style>
