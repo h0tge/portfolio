@@ -2,6 +2,18 @@
 
 Portfolio personal construido con **Astro** (estático), **Three.js** para la escena 3D de la portada y **GSAP** para las transiciones, con casos de estudio largos de proyectos publicados y versión ligera / accesible sin WebGL.
 
+## Capturas
+
+![Portada 3D en escritorio](docs/capturas/portada-escritorio.webp)
+
+| Caso de estudio | Versión ligera (sin WebGL) |
+| --- | --- |
+| ![Caso de estudio](docs/capturas/caso-estudio.webp) | ![Versión ligera](docs/capturas/version-ligera.webp) |
+
+| Portada en móvil | Caso de estudio en móvil |
+| --- | --- |
+| <img src="docs/capturas/portada-movil.webp" width="260" alt="Portada en móvil"> | <img src="docs/capturas/caso-movil.webp" width="260" alt="Caso de estudio en móvil"> |
+
 ## Desarrollo
 
 Requiere Node.js `>= 22.23.4`.
