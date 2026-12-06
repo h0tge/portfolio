@@ -39,8 +39,8 @@ a { color: inherit; }
 @media (hover: hover) and (pointer: fine) { :is(.sel, .tl):hover::before { clip-path: inset(0 0 0 0); } :is(.sel, .tl):hover { color: var(--ground); } } /* en táctil el :hover se queda pegado tras el toque */
 a:active { opacity: .8; }
 
-/* «Saltar al contenido» (Saltar.astro): primera parada del tabulador, recortado hasta que recibe el foco. */
-.skip { position: fixed; left: 8px; top: 8px; z-index: 20; padding: .6em 1em; font: 600 1rem var(--f); background: var(--ink); color: var(--ground); text-decoration: none; }
+/* «Saltar al contenido» (Saltar.astro): primera parada del tabulador, recortado hasta que recibe el foco; bajo «Portfolio» (.tl) para no taparlo. */
+.skip { position: fixed; left: var(--gutter); top: calc(var(--gutter) + 3.25rem); z-index: 20; max-width: calc(100% - 2 * var(--gutter)); padding: .6em 1em; font: 600 1rem var(--f); background: var(--ink); color: var(--ground); text-decoration: none; }
 .skip:not(:focus) { clip-path: inset(50%); } /* recortado: ni se ve ni se toca, y conserva su tamaño */
 main[tabindex]:focus { outline: none; }
 

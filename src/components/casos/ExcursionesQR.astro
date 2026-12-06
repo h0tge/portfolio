@@ -1,17 +1,16 @@
 ---
 // Caso de estudio de Excursiones por QR.
 import Ventana from './Ventana.astro';
+import { makeImg } from '../../data/casoImg.js';
 const { t: T = 'h1', h: H = 'h2', name } = Astro.props;
 const page = T === 'h1';
 const img = '/img/casos/excursiones-qr/';
-const xl = (n) => ({ srcset: `${img}${n}.webp 1216w, ${img}${n}-xl.webp 2400w`, src: `${img}${n}.webp`, width: 1216, height: 768 });
+const { xl, lazy, hero } = makeImg(img, page);
 const portada = xl('portada');
 const movil = { src: `${img}portada-movil.webp`, width: 576, height: 990 };
 const web = 'https://hotel.example/es';
 const webEn = 'https://hotel.example/en';
 const webPanel = 'https://hotel.example/panel';
-const lazy = (s) => ({ loading: 'lazy', decoding: 'async', sizes: `auto, ${s}` });
-const hero = page ? { fetchpriority: 'high', decoding: 'async', sizes: '(min-width: 900px) 62vw, 80vw' } : lazy('(min-width: 900px) 62vw, 80vw');
 const fig = lazy('(min-width: 900px) 56vw, 90vw');
 ---
 <div class="mg qr">
@@ -35,7 +34,7 @@ const fig = lazy('(min-width: 900px) 56vw, 90vw');
 <section class="cap r">
 	<div class="cap-x">
 		<H>El encargo</H>
-		<p>Muchos hoteles venden excursiones en recepción, con folletos y llamadas. La idea es que el huésped lo haga solo desde su habitación, en menos de un minuto, y que el hotel se lleve una comisión por cada venta y algo más por el espacio de anuncios.</p>
+		<p>Muchos hoteles venden excursiones en recepción, con folletos y llamadas. La idea era que el huésped pudiese reservar solo desde su habitación en menos de un minuto, y que el hotel se llevase comisión por cada venta y monetizase un espacio de anunciantes locales.</p>
 		<p>No es la web de un hotel concreto: es una plantilla. Cada hotel que la contrata tiene su propia instalación, y darlo de alta es rellenar la configuración (nombre, logo, colores, contacto), no programar.</p>
 	</div>
 	<ul class="cap-d">
@@ -108,7 +107,7 @@ const fig = lazy('(min-width: 900px) 56vw, 90vw');
 	<div class="cap-x">
 		<H>Un panel para recepción</H>
 		<p>Quien lo usa a diario no es técnico: es recepción, con cola en el mostrador. El panel abre en «hoy»: la próxima salida con su lista de pasajeros, la ocupación del día y las cancelaciones pendientes de devolver. Dirección ve además ventas, comisión y estadísticas; cada empresa, solo sus reservas.</p>
-		<p>Los anuncios también se cuentan con cuidado: una impresión vale si se ve la mitad del anuncio durante un segundo, y a cada visitante se le cuenta una vez al día sin guardar cookies.</p>
+		<p>También mide el espacio de anuncios sin cookies ni banners molestos: una impresión cuenta solo si se ve al menos la mitad del anuncio durante un segundo seguido, y los visitantes únicos se calculan por día sin guardar datos personales.</p>
 	</div>
 	<ul class="cap-d">
 		<li>Perfiles de dirección, recepción y empresa</li>
@@ -133,8 +132,11 @@ const fig = lazy('(min-width: 900px) 56vw, 90vw');
 </div>
 
 <style is:global>
+	/* Cabecera blanca de Hotel Ría Azul en móvil: barra de estado blanca con iconos oscuros */
+	.mg.qr .ph-sb { background: #fff; }
+	.mg.qr .ph-sb::before, .mg.qr .ph-sb::after { filter: invert(1); }
 	@container (min-width: 56rem) {
-		.mg.qr .mg-hero .caso-t { font-size: calc(1rem + 6.2cqi); } /* «Excursiones» es más larga que «Mercados» (MercadosGalegos.astro): así no pisa la ventana */
+		.mg.qr .mg-hero .caso-t { font-size: calc(1rem + 6.2cqi); }
 		.mg.qr .mg-stage .p1, .os-body .mg.qr .mg-stage .p1 { left: auto; right: 2%; top: 10cqi; }
 	}
 </style>

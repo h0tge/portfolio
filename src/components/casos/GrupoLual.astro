@@ -1,16 +1,13 @@
 ---
 // Caso de estudio de Grupo Lual.
-// Misma dirección de arte que Mercados Galegos: la raíz lleva también la clase .mg y reutiliza sus ventanas, su móvil, su rejilla y su movimiento
-// (los estilos de MercadosGalegos.astro son globales y viajan con Caso.astro). Aquí solo va lo propio, bajo .lual.
 import Ventana from './Ventana.astro';
+import { makeImg } from '../../data/casoImg.js';
 const { t: T = 'h1', h: H = 'h2', name } = Astro.props;
 const page = T === 'h1';
 const img = '/img/casos/grupo-lual/';
 const web = 'https://grupolual.es/';
-const xl = (n, height = 768) => ({ srcset: `${img}${n}.webp 1216w, ${img}${n}-xl.webp 2400w`, src: `${img}${n}.webp`, width: 1216, height });
-const portada = { srcset: `${img}portada.webp 1216w, ${img}portada-xl.webp 2400w`, src: img + 'portada.webp', width: 1216, height: 768 };
-const lazy = (s) => ({ loading: 'lazy', decoding: 'async', sizes: `auto, ${s}` });
-const hero = page ? { fetchpriority: 'high', decoding: 'async', sizes: '(min-width: 900px) 62vw, 80vw' } : lazy('(min-width: 900px) 62vw, 80vw');
+const { xl, lazy, hero } = makeImg(img, page);
+const portada = xl('portada');
 const negocios = [
 	['taller', 'Taller', 'Página del taller: «Taller de mecánica, chapa y pintura en Melide y Palas de Rei», con los botones Pedir cita, Llamar y WhatsApp y fotos de mecánica, chapa y pintura.'],
 	['coches', 'Coches de ocasión', 'Página de coches de ocasión: «Coches de ocasión revisados en nuestros talleres de Melide y Palas de Rei», con la exposición de coches y los enlaces a Wallapop, AutoScout24 y Milanuncios.'],
@@ -41,7 +38,7 @@ const negocios = [
 	<div class="cap-x">
 		<H>El encargo</H>
 		<p>El grupo lleva en el sector desde 1978 y tiene cuatro negocios entre Melide y Palas de Rei: un taller de mecánica, chapa y pintura, la compraventa de coches de ocasión, un desguace que vende recambios y el alquiler de turismos y furgonetas. Quien entra en la web viene a por una sola de esas cosas, y casi siempre es de la zona.</p>
-		<p>Me lo encargaron en las prácticas. La primera versión la hice en Astro, pero en la empresa trabajaban en PHP, así que la pasé a PHP y comparé el texto página a página con la anterior para no perder nada por el camino. Y la regla de siempre: ningún dato inventado.</p>
+		<p>La primera versión la hice en Astro, pero en la empresa trabajaban en PHP, así que la reescribí en PHP y comparé el texto página a página con la anterior para no perder nada por el camino. Y con la regla de siempre: ningún dato inventado.</p>
 	</div>
 	<ul class="cap-d">
 		<li>Desde <b>1978</b> en el sector</li>
@@ -147,7 +144,7 @@ const negocios = [
 </section>
 
 <div class="mg-fin">
-	<p class="mg-res">Está publicada en grupolual.es.</p>
+	<p class="mg-res">Publicada en grupolual.es: cuatro negocios, dos sedes y cero librerías de JavaScript.</p>
 	<div class="mg-min" aria-hidden="true"><Ventana url={web + 'coches-de-ocasion'} title={`Coches de ocasión · ${name}`}><img {...xl('ventajas')} {...lazy('(min-width: 900px) 76vw, 92vw')} alt="" /></Ventana></div>
 	<div class="mg-bar">
 		<span class="mg-tab" aria-hidden="true"><i class="bw-ico"></i>{name}</span>
@@ -189,7 +186,7 @@ const negocios = [
 	@container (min-width: 56rem) {
 		.gl-neg { grid-column: 6 / -1; grid-row: 1 / span 2; display: block; position: relative; margin: 0 0 0 2cqi; aspect-ratio: 1.15; }
 		.gl-neg figure { position: absolute; width: 70%; left: calc(var(--i) * 10%); top: calc(var(--i) * 12%); transform: rotateY(-16deg); transform-origin: 0 50%; }
-		.mg .c-dato .gl-dato { grid-column: 1 / 7; grid-row: 1 / span 2; grid-template-columns: 1fr 1fr; align-items: center; margin: 0; }
+		.mg .c-dato .gl-dato { grid-column: 1 / 7; grid-row: 1 / span 2; align-self: center; grid-template-columns: 1fr 1fr; align-items: center; margin: 0; }
 		.mg .c-dato .gl-dato ul { padding-left: 2.5rem; }
 		.mg .c-dato .gl-dato li::before { left: calc(-2.5rem - 1px); width: 2.5rem; }
 		.gl-msg { grid-column: 7 / -1; grid-row: 1 / span 2; align-self: center; margin: 0; }

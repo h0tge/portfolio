@@ -1,8 +1,7 @@
 ---
 // Caso de estudio de StatsValo.
-// Lleva la clase .mg para heredar de MercadosGalegos.astro las ventanas, el móvil, los capítulos, el cierre y el movimiento (estilos globales bajo .mg);
-// aquí solo va lo propio, bajo .sv. Movimiento solo CSS (animation-timeline: view()): se clona de un <template> y en la ventana del escritorio 3D no corre ningún script suyo.
 import Ventana from './Ventana.astro';
+import { makeImg } from '../../data/casoImg.js';
 const { t: T = 'h1', h: H = 'h2', name } = Astro.props;
 const page = T === 'h1';
 const img = '/img/casos/statsvalo/';
@@ -10,9 +9,7 @@ const web = 'https://statsvalo.vercel.app';
 const final = web + '/matches/148324';
 const teams = web + '/teams';
 const hist = web + '/history';
-const xl = (n) => ({ srcset: `${img}${n}.webp 1216w, ${img}${n}-xl.webp 2400w`, src: img + n + '.webp', width: 1216, height: 768 });
-const lazy = (s) => ({ loading: 'lazy', decoding: 'async', sizes: `auto, ${s}` }); // auto: mide la caja real (ventana de 775 px o página entera)
-const hero = page ? { fetchpriority: 'high', decoding: 'async', sizes: '(min-width: 900px) 62vw, 80vw' } : lazy('(min-width: 900px) 62vw, 80vw');
+const { xl, lazy, hero } = makeImg(img, page);
 const fuentes = [
 	['valorantesports.com', 'Ranking y calendario'],
 	['thespike.gg', 'Directo y resultados'],
@@ -24,7 +21,7 @@ const fuentes = [
 <section class="mg-hero">
 	<div class="mg-txt">
 		<T class="caso-t">{name}</T>
-		<p class="lead">StatsValo es un dashboard de esports de VALORANT: calendario, resultados, partidos en directo, rankings y el detalle de cada partido. Lo hice yo para aprender, con datos de webs públicas, y está publicado en <a href={web}>statsvalo.vercel.app</a>.</p>
+		<p class="lead">StatsValo es un dashboard de esports de VALORANT: calendario, resultados, partidos en directo, rankings y el detalle de cada serie. Lo diseñé y construí de cero con datos de fuentes públicas, y está publicado en <a href={web}>statsvalo.vercel.app</a>.</p>
 		<ul class="cap-d">
 			<li><b>4</b> fuentes públicas</li>
 			<li><b>699</b> torneos en el histórico</li>
@@ -42,7 +39,7 @@ const fuentes = [
 <section class="cap c-equipos">
 	<div class="cap-x">
 		<H>Equipos y ranking</H>
-		<p>Los equipos de las ligas internacionales, por región, con su puesto, sus puntos y su récord. El orden lo pone el ranking oficial de Riot, que se actualiza cada día.</p>
+		<p>Los equipos de las ligas internacionales, agrupados por región con su puesto, puntos y récord de temporada. El orden sale del ranking oficial de Riot, que se actualiza cada día y se cruza con los nombres y escudos del resto de fuentes para que no haya duplicados.</p>
 	</div>
 	<div class="mg-st">
 		<figure>
@@ -54,7 +51,7 @@ const fuentes = [
 <section class="cap r c-partido">
 	<div class="cap-x">
 		<H>Un partido en una página</H>
-		<p>Cada partido tiene su página. Esta es la final de Champions 2026: el marcador, los mapas que vetó y eligió cada equipo en el orden en que se hizo, y cada mapa con su resultado y el enlace a su vídeo.</p>
+		<p>Cada serie tiene su propia página con todo lo importante de un vistazo. Esta es la final de Champions 2026: el marcador global, el veto y elección de mapas en el orden exacto en que ocurrió, y una tarjeta por mapa con su resultado y enlace directo al VOD.</p>
 	</div>
 	<div class="mg-st">
 		<figure>
@@ -104,7 +101,7 @@ const fuentes = [
 </section>
 
 <div class="mg-fin">
-	<p class="mg-res">Está publicado y en marcha. No tengo cifras de uso que dar.</p>
+	<p class="mg-res">Publicada en statsvalo.vercel.app: rankings, directos y 699 torneos actualizados sin base de datos ni servidor propio.</p>
 	<div class="mg-min" aria-hidden="true"><Ventana url={web + '/events'} title={name}><img {...xl('torneos')} {...lazy('(min-width: 900px) 76vw, 92vw')} alt="" /></Ventana></div>
 	<div class="mg-bar">
 		<span class="mg-tab" aria-hidden="true"><i class="bw-ico"></i>{name}</span>
@@ -118,27 +115,27 @@ const fuentes = [
 	/* Solo lo propio de StatsValo; lo común viene de .mg (MercadosGalegos.astro). */
 	/* Cuatro fuentes: una fila por fuente que acaba en la web */
 	.sv-flow { margin-top: 2.5rem; }
-	.sv-flow ol { margin: 0; padding: 0; list-style: none; border-top: 1px solid rgba(255,255,255,.45); }
-	.sv-flow li { display: grid; grid-template-columns: minmax(0, 1fr); gap: .25rem; padding: 1rem 0; border-bottom: 1px solid rgba(255,255,255,.45); }
+	.sv-flow ol { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--c-rule); }
+	.sv-flow li { display: grid; grid-template-columns: minmax(0, 1fr); gap: .25rem; padding: 1rem 0; border-bottom: 1px solid var(--c-rule); }
 	.sv-flow b { font: 700 clamp(1.25rem, 1rem + 1.2cqi, 1.75rem)/1.1 var(--f); letter-spacing: -.01em; }
 	.sv-flow span { font: 400 .8125rem/1.5 var(--mono); color: var(--cap); }
 	.sv-flow li > i { display: none; }
-	.sv-dest { display: flex; align-items: center; gap: 8px; width: fit-content; margin-top: 1.25rem; padding: 10px 14px; color: #1b1b1b; background: #ece9d8; border: 1px solid #0a246a; border-radius: 3px; box-shadow: var(--sh); font: 400 .8125rem/1 var(--mono); }
+	.sv-dest { display: flex; align-items: center; gap: 8px; width: fit-content; margin-top: 1.25rem; padding: 10px 14px; color: #1b1b1b; background: #ece9d8; border: 1px solid var(--bw-line); border-radius: 3px; box-shadow: var(--sh); font: 400 .8125rem/1 var(--mono); }
 
 	.sv .ph-sb { background: #fff; } /* barra de estado del color de la cabecera de StatsValo */
 	.sv .ph-sb::before, .sv .ph-sb::after { filter: invert(1); }
 
 	@container (min-width: 56rem) {
-		.sv .c-movil .cap-x { grid-row: 1 / span 2; align-self: center; } /* el texto, a media altura del teléfono: sin hueco debajo */
+		.sv :is(.c-equipos, .c-partido, .c-movil) .cap-x { grid-row: 1 / span 2; align-self: center; } /* texto centrado frente a la ventana cuando no hay lista .cap-d */
 		.sv .c-movil .mg-st { position: static; }
 		.sv .st-movil > :first-child { grid-column: 1 / 9; } /* la misma pantalla en el escritorio y, delante, en el móvil (cascada como .st-idi) */
 		.sv .st-movil .f-movil { grid-column: 8 / -1; width: auto; justify-self: stretch; margin-top: 10cqi; }
-		.sv .c-src .sv-flow { grid-column: 7 / -1; grid-row: 1 / span 2; margin: 0; }
+		.sv .c-src .sv-flow { grid-column: 7 / -1; grid-row: 1 / span 2; align-self: center; margin: 0; }
 		.sv-flow { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 0; align-items: center; }
 		.sv-flow ol { grid-column: 1; }
 		.sv-flow li { position: relative; padding-right: 4.5rem; }
-		.sv-flow li > i { display: block; position: absolute; right: 0; top: 50%; width: 4rem; border-top: 1px dashed rgba(255,255,255,.7); }
-		.sv-flow li > i::after { content: ''; position: absolute; right: -1px; top: -5px; border: 4px solid transparent; border-left: 7px solid #fff; border-right: 0; }
+		.sv-flow li > i { display: block; position: absolute; right: 0; top: 50%; width: 4rem; border-top: 1px dashed var(--c-rule); }
+		.sv-flow li > i::after { content: ''; position: absolute; right: -1px; top: -5px; border: 4px solid transparent; border-left: 7px solid var(--c-rule); border-right: 0; }
 		.sv-dest { grid-column: 2; margin: 0; writing-mode: vertical-rl; padding: 14px 10px; }
 	}
 

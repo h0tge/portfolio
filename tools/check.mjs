@@ -174,6 +174,16 @@ if (fs.existsSync(indexPath)) {
   }
 }
 
+// 8c. Skip link (`.skip`) must clear `.tl` («Portfolio» at `top: var(--gutter)`) on focus
+const baseCssPath = path.join(ROOT, 'src/styles/base.css');
+if (fs.existsSync(baseCssPath)) {
+  const baseCss = fs.readFileSync(baseCssPath, 'utf8');
+  const skipRule = baseCss.match(/\.skip\s*\{[^}]*\}/);
+  if (skipRule && /\btop\s*:\s*\d+px\b/.test(skipRule[0])) {
+    fail('a11y-skip-overlap', 'src/styles/base.css', '`.skip` uses a fixed pixel `top` that overlaps `.tl` («Portfolio»); offset below `--gutter`');
+  }
+}
+
 // 9. Built output checks (when dist/ exists): scene JS gzip <= 315 KB, 1 <h1> per HTML page
 const distDir = path.join(ROOT, 'dist');
 if (fs.existsSync(distDir)) {
