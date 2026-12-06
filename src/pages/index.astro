@@ -130,9 +130,8 @@ const description = 'Creo herramientas, desarrollo webs y las dejo publicadas.';
 		{/* Lo que abre cada icono del escritorio 3D: el mismo texto que la página del caso. */}
 		{projects.map((p) => <template id={`caso-${p.slug}`}><Caso project={p} /></template>)}
 
-		{/* Pie corto (solo sin escena): LinkedIn y los créditos plegados tras «ver». */}
+		{/* Pie corto (solo sin escena): los créditos plegados tras «ver». */}
 		<footer class="foot">
-			<p class="links"><a href="#linkedin" data-placeholder="true">LinkedIn</a></p>
 			<details class="cred"><summary>Créditos de la escena: <span>ver</span></summary>
 			<p class="colophon">Tipos: Archivo (SIL OFL) y Azeret Mono (Fontshare). Escena hecha con three.js. {cc0.slice(0, -1).join(', ')} y {cc0.at(-1)} de Poly Haven (CC0). Modelos 3D de Sketchfab con licencia <a href={ccbyUrl}>CC BY 4.0</a>, modificados (tamaño, color, sin logos): {ccby.map(([n, a, u], i) => <Fragment>{i ? ', ' : ''}{n.toLowerCase()} de <a href={u}>{a}</a></Fragment>)} y tres maquetas de coches de <a href={cars.url}>{cars.author}</a> ({cars.models.map((u, i) => <Fragment>{i ? ', ' : ''}<a href={u}>{i + 1}</a></Fragment>)}).</p>
 			</details>
@@ -393,15 +392,13 @@ const description = 'Creo herramientas, desarrollo webs y las dejo publicadas.';
 			.list a:focus-visible .t, .list a:active .t { color: var(--ground); }
 			.list a:focus-visible .t::before, .list a:active .t::before { clip-path: inset(0 0 0 0); }
 			@media (hover: hover) and (pointer: fine) { .list a:hover .t { color: var(--ground); } .list a:hover .t::before { clip-path: inset(0 0 0 0); } }
+			html:not(.escena) .list .t::after { content: ''; position: absolute; left: 0; right: 0; bottom: -.04em; height: 2px; background: currentColor; transform: scaleX(0); transform-origin: left; transition: transform .35s var(--ease); }
+			html:not(.escena) .list a:is(:focus-visible, :active) .t::after { transform: scaleX(1); }
+			@media (hover: hover) and (pointer: fine) { html:not(.escena) .list a:hover .t::after { transform: scaleX(1); } }
+			@media (prefers-reduced-motion: reduce) { html:not(.escena) .list .t::after { transition: none; } }
 			@media (max-width: 760px) { .list a { grid-template-columns: 1fr; } .list .d { justify-self: start; text-align: left; } }
 
 			.foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 16px 40px; padding: 24px var(--gutter) 32px; font: 400 .75rem/1.6 var(--mono); color: var(--muted); }
-			.links { margin: 0; font: 400 .8125rem var(--mono); color: var(--ink); }
-			/* enlace de texto: en reposo, su subrayado; encima, una línea que se dibuja */
-			.links a { padding-block: 3px; text-underline-offset: 2px; background: linear-gradient(currentColor 0 0) 0 100% / 0 2px no-repeat content-box; transition: background-size .35s var(--ease), text-decoration-color .2s; }
-			.links a:is(:focus-visible, :active) { background-size: 100% 2px; text-decoration-color: transparent; }
-			@media (hover: hover) and (pointer: fine) { .links a:hover { background-size: 100% 2px; text-decoration-color: transparent; } }
-			@media (prefers-reduced-motion: reduce) { .links a { transition: none; } }
 			.colophon { max-width: 70ch; margin: 12px 0 0; font: 400 .75rem/1.6 var(--mono); color: var(--muted); overflow-wrap: anywhere; } /* «oak_veneer_01» y los nombres de usuario no caben a 320 con la letra al 200 % */
 			.btn:active { translate: 0 1px; }
 			/* Versión ligera (sin escena: ?ligera=1, sin WebGL, movimiento reducido o escena que no carga): la foto a pantalla completa y, pegados encima,

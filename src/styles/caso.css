@@ -13,11 +13,13 @@
 	--tb: linear-gradient(#6a6d75, #3d4048 12%, #2c2e34 52%, #24262b 88%, #34363d); --tbb: linear-gradient(135deg, #6a6d75, #3d4048 60%, #2a2c31);
 	--tb-off: linear-gradient(#8a8d94, #70737b 40%, #63666e); --tb-off-ink: #d4d6da; --tbb-off: #7c7f86; --bw-line: #000;
 	--c-tab: rgba(0,0,0,.35); --c-bb: rgba(255,255,255,.5); --c-back-bg: #ededed; --c-back-ink: #111; --c-barsh: rgba(0,0,0,.4); }
-:is(.mg.sv, :is(.case, .case-body, .os-win, .os-body):has(.mg.sv)) { --c-bg: #0f0f0f; --c-bgimg: linear-gradient(170deg, #3a1216, #0f0f0f 60%); --c-num: #ff5c66; --c-rule: #ff5c66; --c-link: #ff5c66; --c-fill: #ff5c66; --c-fill-ink: #0f0f0f; }
+:is(.mg.sv, :is(.case, .case-body, .os-win, .os-body):has(.mg.sv)) { --c-bg: #5a0d15; --c-bgimg: linear-gradient(170deg, #9e1c28, #5a0d15 60%); --c-ink: #f7ecee; --c-head: #fff; --c-num: #fff; --c-rule: rgba(255,255,255,.45); --c-link: #ffd4d8; --c-ul: rgba(255,212,216,.7); --cap: rgba(255,240,242,.82);
+	--c-fill: #fff; --c-fill-ink: #5a0d15; --c-back-bg: #fff; --c-back-ink: #5a0d15; --c-tab: rgba(36,6,9,.4); --c-bb: rgba(255,255,255,.5); --bw-line: #2a060a;
+	--tb: linear-gradient(#6e252c, #47141a 12%, #360d12 52%, #2c0a0e 88%, #3c1016); --tbb: linear-gradient(135deg, #742a32, #47141a 60%, #2f0b10); --tb-off: linear-gradient(#8e5258, #733a40 40%, #653036); --tb-off-ink: #f2dfe1; --tbb-off: #7e444a; }
 :is(.mg.cs, :is(.case, .case-body, .os-win, .os-body):has(.mg.cs)) { --c-bg: #1a1a1e; --c-bgimg: linear-gradient(170deg, #3d2c14, #1a1a1e 60%); --c-num: #de9b35; --c-rule: #de9b35; --c-link: #de9b35; --c-fill: #de9b35; --c-fill-ink: #1a1a1e; }
 :is(.mg.qr, :is(.case, .case-body, .os-win, .os-body):has(.mg.qr)) { --qr: #46b5c9; --c-bg: #111a1f; --c-bgimg: linear-gradient(170deg, #163644, #111a1f 60%); --c-num: var(--qr); --c-rule: var(--qr); --c-link: var(--qr); --c-fill: var(--qr); --c-fill-ink: #0c1418; }
 .mg.lual ::selection, :is(.case, .os-win):has(.mg.lual) ::selection { background: #e30613; color: #fff; }
-.mg.sv ::selection, :is(.case, .os-win):has(.mg.sv) ::selection { background: #ff5c66; color: #0f0f0f; }
+.mg.sv ::selection, :is(.case, .os-win):has(.mg.sv) ::selection { background: #fff; color: #5a0d15; }
 .mg.cs ::selection, :is(.case, .os-win):has(.mg.cs) ::selection { background: #de9b35; color: #1a1a1e; }
 .mg.qr ::selection, :is(.case, .os-win):has(.mg.qr) ::selection { background: #46b5c9; color: #0c1418; }
 .mg.lual .caso-t::before { content: ''; display: block; width: .5em; height: .045em; margin: 0 0 .22em .04em; background: #e30613; } /* la rayita roja de los títulos de grupolual.es */

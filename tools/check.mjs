@@ -38,7 +38,7 @@ function stripCommentsAndFrontmatter(text, isAstro) {
   return body;
 }
 
-// 1. No leaked internal/private strings in visible markup (CLAUDE.md, tasks/lessons.md #25, DESIGN.md)
+// 1. No leaked internal/private strings in visible markup
 const FORBIDDEN_VISIBLE = [
   { re: /según\s+vault/i, label: 'internal vault reference' },
   { re: /\bv-obsidian\b|\bObsidian\b/i, label: 'Obsidian reference' },
@@ -110,7 +110,7 @@ for (const file of walk(path.join(ROOT, 'src'), ['.astro', '.js', '.ts', '.css']
   }
 }
 
-// 5. Scene budgets & single-clock rule (CLAUDE.md #4, verify/SKILL.md)
+// 5. Scene budgets & single-clock rule
 const roomPath = path.join(ROOT, 'src/scene/room.js');
 if (fs.existsSync(roomPath)) {
   const room = fs.readFileSync(roomPath, 'utf8');
