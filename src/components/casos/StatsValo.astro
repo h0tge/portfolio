@@ -100,9 +100,25 @@ const fuentes = [
 	</div>
 </section>
 
+<section class="cap r c-res">
+	<div class="cap-x">
+		<H>Resultado</H>
+		<p>Publicada en <a href={web}>statsvalo.vercel.app</a>: rankings, partidos en directo y 699 torneos en el histórico, sin base de datos ni servidor propio.</p>
+		<p>Lo que me llevo: cuando dos fuentes no coinciden hace falta una regla clara que decida, y un dato que ya está en la página puede servir para más de lo que parece.</p>
+	</div>
+	<ul class="cap-d">
+		<li><b>699</b> torneos desde 2021</li>
+		<li><b>4</b> fuentes públicas, ninguna de pago</li>
+		<li>Sin cuentas ni base de datos</li>
+	</ul>
+	<div class="mg-st">
+		<figure>
+			<Ventana url={web + '/events'} title={name}><img {...xl('torneos')} {...lazy('(min-width: 900px) 56vw, 90vw')} alt="" /></Ventana>
+		</figure>
+	</div>
+</section>
+
 <div class="mg-fin">
-	<p class="mg-res">Publicada en statsvalo.vercel.app: rankings, directos y 699 torneos actualizados sin base de datos ni servidor propio.</p>
-	<div class="mg-min" aria-hidden="true"><Ventana url={web + '/events'} title={name}><img {...xl('torneos')} {...lazy('(min-width: 900px) 76vw, 92vw')} alt="" /></Ventana></div>
 	<div class="mg-bar">
 		<span class="mg-tab" aria-hidden="true"><i class="bw-ico"></i>{name}</span>
 		<a href={web}>statsvalo.vercel.app ↗</a>

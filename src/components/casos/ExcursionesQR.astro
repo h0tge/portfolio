@@ -121,9 +121,25 @@ const fig = lazy('(min-width: 900px) 56vw, 90vw');
 	</div>
 </section>
 
+<section class="cap c-res">
+	<div class="cap-x">
+		<H>Resultado</H>
+		<p>Dejé lista una muestra funcional: un hotel de ejemplo, doce excursiones y los tres perfiles que las gestionan: dirección, recepción y empresas.</p>
+		<p>Lo que me llevo: apartar las plazas antes de cobrar y confirmar el pago en el servidor evita los dos errores que más caro salen: una plaza de más y un cobro sin reserva.</p>
+	</div>
+	<ul class="cap-d">
+		<li><b>12</b> excursiones de ejemplo</li>
+		<li><b>2</b> idiomas para el huésped</li>
+		<li><b>300</b> compras a la vez, ninguna plaza de más</li>
+	</ul>
+	<div class="mg-st">
+		<figure>
+			<Ventana url={`${webPanel}/estadisticas`} title={name}><img {...xl('estadisticas')} {...lazy('(min-width: 900px) 56vw, 90vw')} alt="" /></Ventana>
+		</figure>
+	</div>
+</section>
+
 <div class="mg-fin">
-	<p class="mg-res">Dejé lista una muestra funcional con un hotel de ejemplo y doce excursiones.</p>
-	<div class="mg-min" aria-hidden="true"><Ventana url={`${webPanel}/estadisticas`} title={name}><img {...xl('estadisticas')} {...lazy('(min-width: 900px) 76vw, 92vw')} alt="" /></Ventana></div>
 	<div class="mg-bar">
 		<span class="mg-tab" aria-hidden="true"><i class="bw-ico"></i>{name}</span>
 		{page && <a class="mg-back" href="/">← Volver al portfolio</a>}

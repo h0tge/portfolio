@@ -143,9 +143,25 @@ const negocios = [
 	</div>
 </section>
 
+<section class="cap r c-res">
+	<div class="cap-x">
+		<H>Resultado</H>
+		<p>Publicada en <a href="https://grupolual.es">grupolual.es</a>: los cuatro negocios, las dos sedes y ninguna librería de JavaScript. Los teléfonos, horarios y direcciones se cambian en un solo fichero y cambian en toda la web.</p>
+		<p>Lo que me llevo: si la empresa ya trabaja con una herramienta, adaptarme a ella hace que su equipo pueda mantener la web; y un dato bien guardado evita que se contradiga.</p>
+	</div>
+	<ul class="cap-d">
+		<li><b>4</b> negocios, <b>2</b> sedes</li>
+		<li>PHP, sin librerías de JavaScript</li>
+		<li>Sin analítica propia</li>
+	</ul>
+	<div class="mg-st">
+		<figure>
+			<Ventana url={web + 'coches-de-ocasion'} title={`Coches de ocasión · ${name}`}><img {...xl('ventajas')} {...lazy('(min-width: 900px) 56vw, 90vw')} alt="" /></Ventana>
+		</figure>
+	</div>
+</section>
+
 <div class="mg-fin">
-	<p class="mg-res">Publicada en grupolual.es: cuatro negocios, dos sedes y cero librerías de JavaScript.</p>
-	<div class="mg-min" aria-hidden="true"><Ventana url={web + 'coches-de-ocasion'} title={`Coches de ocasión · ${name}`}><img {...xl('ventajas')} {...lazy('(min-width: 900px) 76vw, 92vw')} alt="" /></Ventana></div>
 	<div class="mg-bar">
 		<span class="mg-tab" aria-hidden="true"><i class="bw-ico"></i>{name}</span>
 		<a href="https://grupolual.es">grupolual.es ↗</a>
@@ -176,7 +192,7 @@ const negocios = [
 
 	/* Que lo encuentre: un enlace compartido en un chat, con la imagen de la sección */
 	.gl-msg { display: flex; justify-content: flex-end; margin-top: 2.5rem; }
-	.gl-card { width: min(22rem, 100%); padding: 6px 6px 10px; color: #1b1b1b; background: #fff; border-radius: 12px 12px 2px 12px; box-shadow: var(--sh); font: 400 .8125rem/1.35 var(--f); }
+	.gl-card { width: min(28rem, 100%); padding: 6px 6px 10px; color: #1b1b1b; background: #fff; border-radius: 12px 12px 2px 12px; box-shadow: var(--sh); font: 400 .8125rem/1.35 var(--f); }
 	.gl-card img { border-radius: 8px; }
 	.gl-card b { display: block; margin: .6rem .4rem .2rem; font-weight: 700; }
 	.gl-card span { display: block; margin: 0 .4rem; color: #666; }

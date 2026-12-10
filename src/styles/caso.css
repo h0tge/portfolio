@@ -124,8 +124,7 @@
 .mg .c-pausa .cap-x p { font-size: clamp(1.25rem, 1.05rem + .9cqi, 1.6rem); line-height: 1.4; letter-spacing: -.005em; }
 
 /* El chat: la página con el chat cerrado debajo y el panel que se abre desde el botón */
-.mg-chat .mg-chat-p { position: absolute; inset: 0; clip-path: inset(21.7% 1.6% 2.6% 70.2% round 12px); }
-.mg-cv { position: absolute; height: 5.6%; background: #fff; opacity: 0; }
+.mg-chat .mg-chat-p { position: absolute; inset: 0; clip-path: inset(21.7% 1.6% 2.6% 70.2% round 12px); transform-origin: 96% 95%; } /* el origen es el botón del chat: el panel crece desde él */
 .mg-chat .mg-cur { opacity: 0; }
 
 /* Los dos idiomas: la misma página en gallego, detrás y sin foco, y en castellano, delante */
@@ -221,7 +220,7 @@
 	.mercados .c-idi .mg-st { grid-row: 1 / -1; position: relative; top: auto; }
 	.st-idi > :first-child { grid-column: 1 / 9; }
 	.st-idi > :last-child { grid-column: 3 / -1; width: auto; justify-self: stretch; margin-top: 16cqi; }
-	.mg-fin { min-height: min(var(--vh) - var(--bar), 64rem); } /* ventana y barra llenan la última pantalla */
+	.mg-fin:has(.mg-min) { min-height: min(var(--vh) - var(--bar), 64rem); } /* ventana y barra llenan la última pantalla; sin ventana, solo la barra */
 }
 
 /* Movimiento: la ventana se abre como en el sistema y cada gesto acaba en el estado que se ve sin movimiento. */
@@ -262,7 +261,6 @@
 		.mg-chat { view-timeline: --chat; }
 		.mg-chat .mg-cur { animation: mg-cur var(--ease) both; animation-timeline: --chat; animation-range: entry 20% cover 32%; }
 		.mg-chat .mg-chat-p { animation: mg-chat var(--ease) both; animation-timeline: --chat; animation-range: cover 28% cover 38%; }
-		.mg-cv { animation: mg-cv var(--ease) both; animation-timeline: --chat; animation-range: cover calc(38% + var(--d) * 3%) cover calc(42% + var(--d) * 3%); }
 
 		.mg-fin { view-timeline: --fin; }
 		.mg-min { animation: mg-min var(--ease) both; animation-timeline: --fin; animation-range: entry 10% entry 75%; }
@@ -280,6 +278,5 @@
 @keyframes mg-rise { from { opacity: 0; translate: 0 .3em; } }
 @keyframes mg-stamp { from { opacity: 0; scale: 1.25; } }
 @keyframes mg-cur { from { opacity: 0; translate: -60% -40%; } 25% { opacity: 1; translate: 0 0; } 85% { opacity: 1; } to { opacity: 0; } }
-@keyframes mg-chat { from { clip-path: inset(88% 2.4% 3.4% 91% round 50%); } }
-@keyframes mg-cv { from { opacity: 1; } }
+@keyframes mg-chat { from { opacity: 0; scale: .9; translate: 0 3%; } }
 @keyframes mg-min { from { /* sale de su botón de la barra de tareas: por eso parte tan pequeña y desde abajo a la izquierda */ opacity: 0; scale: .1; } }

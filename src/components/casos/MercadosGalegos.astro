@@ -18,12 +18,12 @@ const cursor = '<path d="M1 1v16.5l4-3.9 2.7 6.2 2.8-1.2-2.7-6.1H13z" fill="#fff
 <section class="mg-hero">
 	<div class="mg-txt">
 		<T class="caso-t">{name}</T>
-		<p class="lead">Mercados Galegos es la web de las prazas de abastos de Galicia, hecha para la Xunta. La hice yo solo durante mis prácticas en Codebit, en menos de un mes, y ya está publicada en <a href="https://mercadosgalegos.gal">mercadosgalegos.gal</a>.</p>
+		<p class="lead">La web pública de las prazas de abastos de Galicia, para la Xunta. La hice yo solo durante mis prácticas en Codebit: partí de dos páginas diseñadas y en 14 días de trabajo la dejé completa y en dos idiomas. Hoy está publicada en <a href="https://mercadosgalegos.gal">mercadosgalegos.gal</a>.</p>
 		<ul class="cap-d">
-			<li><b>95</b> mercados en el mapa</li>
+			<li><b>95</b> mercados en un mapa interactivo</li>
 			<li><b>2</b> idiomas, gallego y castellano</li>
-			<li><b>14</b> páginas por idioma</li>
-			<li>Menos de un mes de trabajo</li>
+			<li>Un asistente que responde con el contenido de la web</li>
+			<li>PHP, CSS propio, Leaflet y Playwright</li>
 		</ul>
 	</div>
 	<div class="mg-stage" aria-hidden="true">
@@ -36,13 +36,13 @@ const cursor = '<path d="M1 1v16.5l4-3.9 2.7 6.2 2.8-1.2-2.7-6.1H13z" fill="#fff
 <section class="cap r c-enc">
 	<div class="cap-x">
 		<H>El encargo</H>
-		<p>Me llegaron dos páginas diseñadas en un PDF: la portada y <code>/mercados</code>, el listado con el mapa. Esas había que copiarlas tal cual. El resto de la web no tenía diseño, así que lo fui sacando yo a partir de esas dos.</p>
-		<p>El contenido lo ponía el cliente: un informe de las prazas de abastos, un Excel con los mercados, textos y vídeos. Donde faltaban datos no rellené nada por mi cuenta. Tampoco lleva analítica, ni cookies, ni formulario: la plantilla los traía, pero no había un ID ni textos legales propios para usarlos.</p>
+		<p>Me llegaron dos páginas diseñadas, la portada y el listado de mercados, y el material del cliente: un informe sobre las prazas de abastos, un Excel con los mercados, textos y vídeos.</p>
+		<p>El reto era copiar esas dos páginas al detalle y diseñar las otras doce con el mismo estilo, para que no se notase dónde acababa el diseño original. Y usar solo el contenido del cliente: donde faltaban datos, no inventé nada.</p>
 	</div>
 	<ul class="cap-d">
-		<li><b>2</b> páginas con diseño en PDF: portada y <code>/mercados</code></li>
-		<li>El resto, a partir de esas dos</li>
-		<li>Sin analítica, cookies ni formulario</li>
+		<li><b>2</b> páginas diseñadas en PDF</li>
+		<li><b>12</b> más, diseñadas por mí con el mismo estilo</li>
+		<li>Solo el contenido del cliente</li>
 	</ul>
 	<div class="mg-st st-enc">
 		<figure>
@@ -59,11 +59,12 @@ const cursor = '<path d="M1 1v16.5l4-3.9 2.7 6.2 2.8-1.2-2.7-6.1H13z" fill="#fff
 	<div class="mg-reg" aria-hidden="true"><span>0</span><span>480</span><span>960</span><span>1440</span><span>1920 px</span></div>
 	<div class="cap-x">
 		<H>Del PDF al CSS</H>
-		<p>El PDF estaba en un lienzo de 1920 px, y cada medida la escribí como <code>calc(N * var(--mg-px))</code>, con la N tal cual sale en el diseño. Si un margen no cuadra, busco el número del PDF en el código y ahí está. Para dar una página por buena ponía el PDF a escala 1 al lado de una captura a 1920 y comparaba lo que se ve, no las cajas.</p>
-		<p>Lo de la foto de la portada fue un despiste mío: en el PDF estaba guardada con escala horizontal negativa, la exporté tal cual y salió del revés hasta que lo detecté en revisión y la giré.</p>
+		<p>Quería que la web fuese idéntica al diseño, no parecida. Por eso cada medida del código sale tal cual del PDF: si un margen no cuadra, se encuentra en segundos.</p>
+		<p>Para dar una página por buena, ponía el diseño y la web uno al lado del otro, al mismo tamaño, y los comparaba como los vería un visitante.</p>
 	</div>
 	<ul class="cap-d">
 		<li>PHP sin framework, CSS propio</li>
+		<li>Cada medida, del PDF: <code>calc(N * var(--mg-px))</code></li>
 		<li>De Bootstrap 3, solo la rejilla</li>
 		<li>Lienzo del diseño: <b>1920</b> px</li>
 	</ul>
@@ -83,8 +84,8 @@ const cursor = '<path d="M1 1v16.5l4-3.9 2.7 6.2 2.8-1.2-2.7-6.1H13z" fill="#fff
 	</div>
 	<div class="cap-x">
 		<H>95 puntos en un mapa</H>
-		<p>La lista sale del informe del cliente. Empecé con 109 mercados; al cruzarlos con el informe salieron 17 y entraron 3, y quedaron 95. Ocho tienen el selo de Mercados Excelentes, que en el mapa van en amarillo.</p>
-		<p>El mapa es Leaflet con markercluster, servidos desde la propia web, sobre los límites municipales del IGN. Aquí me pasó una de esas que dan rabia. Puse a los grupos de marcadores un <code>scale</code> de 1,1 al pasar el ratón, vi que crecían y lo di por bueno. Pero Leaflet coloca cada marcador con <code>transform</code>, mi <code>scale</code> le pisaba la posición y el grupo saltaba 40 px justo cuando ibas a pulsarlo.</p>
+		<p>La pieza central es el mapa con todos los mercados de Galicia. Antes de pintarlo revisé la lista con el informe del cliente: de 109 mercados sobraban 17 y faltaban 3. Quedaron 95, y los ocho con el selo de Mercados Excelentes destacan en amarillo.</p>
+		<p>Al pasar el ratón, los grupos de mercados crecen. En una primera versión, ese efecto los hacía saltar de sitio justo al ir a pulsarlos. Lo corregí, y desde entonces pruebo cada efecto usándolo, no solo mirándolo.</p>
 	</div>
 	<ul class="cap-d">
 		<li>A Coruña <b>33</b> · Lugo <b>6</b> · Ourense <b>6</b> · Pontevedra <b>50</b></li>
@@ -110,10 +111,9 @@ const cursor = '<path d="M1 1v16.5l4-3.9 2.7 6.2 2.8-1.2-2.7-6.1H13z" fill="#fff
 
 <section class="cap c-humo">
 	<div class="cap-x">
-		<H>Una prueba que pasaba sin el arreglo</H>
-		<p>Antes de publicar un cambio paso una prueba de humo con un navegador de verdad: valida que la lista de mercados siga bien formada, que en el mapa aparezcan los 95 marcadores y que el buscador encuentre los 95 en castellano.</p>
-		<p>La que más me enseñó fue una prueba que pasaba sin el arreglo: abría una ruta distinta a la de los enlaces reales, cargaba otra página y los filtros salían a cero por defecto. Estuvo en verde sin probar nada. Desde entonces, al escribir una prueba quito el arreglo primero para comprobar que falla.</p>
-		<p>Otra vez ocurrió al revés: bajé el alto de la portada para pantallas más cortas, el encuadre dejó fondo oscuro detrás del titular y el contraste cayó de 3,04:1 a 2,68:1 sin que la prueba protestase, porque no medía contraste.</p>
+		<H>Pruebas antes de publicar</H>
+		<p>Antes de publicar cualquier cambio, una prueba automática abre la web en un navegador y comprueba lo importante: que el mapa muestra los 95 mercados y que el buscador los encuentra todos.</p>
+		<p>También aprendí que una prueba puede engañar. Una estuvo en verde sin comprobar nada, y otra no vio que el titular de la portada había perdido contraste, porque no lo medía. Ahora, antes de fiarme de una prueba, la veo fallar.</p>
 	</div>
 	<ul class="cap-d">
 		<li>Playwright con Edge, antes de publicar</li>
@@ -123,34 +123,23 @@ const cursor = '<path d="M1 1v16.5l4-3.9 2.7 6.2 2.8-1.2-2.7-6.1H13z" fill="#fff
 	<div class="mg-num" aria-hidden="true"><s>3,04:1</s><span>2,68:1<em>OK</em></span></div>
 </section>
 
-<section class="cap c-pausa">
-	<div class="cap-x">
-		<H>Los archivos del cliente</H>
-		<p>Con la fuente corporativa metí la pata. La convertí a woff2 sin preguntar, y el cliente pidió que se usara sin modificar. Ahora la web sirve los OTF originales, y con cualquier archivo que me pase un cliente pregunto antes de tocarlo.</p>
-	</div>
-	<ul class="cap-d">
-		<li>Fuente corporativa en OTF, sin convertir</li>
-	</ul>
-</section>
-
 <section class="cap r c-chat">
 	<div class="cap-x">
-		<H>El chat</H>
-		<p>Abajo a la derecha hay un chat, «Precisas axuda?», que contesta dudas con lo que hay en la web y nada más. No tiene RAG ni base de datos: la web es pequeña y cabe entera en las instrucciones del modelo.</p>
-		<p>Ese texto no lo escribo a mano: sale de la propia web y del documento del cliente, en cada idioma. La prueba de humo falla si no coincide con lo publicado, así que no puedo cambiar una página y olvidarme del chat.</p>
-		<p>Mandarlo todo en cada pregunta salía caro, y lo partí en dos llamadas. La primera solo decide qué partes del documento del cliente hacen falta, dos como mucho, y la segunda responde con ellas. Si la primera falla, contesta con la parte fija.</p>
-		<p>No me fío ni de lo que escribe el visitante ni de lo que devuelve el modelo, así que las dos cosas pasan por filtros antes de llegar a la pantalla. Lo probé en local con peticiones manipuladas y con respuestas trampa que intentaban colar código en la página.</p>
+		<H>Un asistente que no inventa</H>
+		<p>Abajo a la derecha, «Precisas axuda?» responde las dudas de los visitantes. Solo sabe lo que dice la web, así que no se inventa respuestas.</p>
+		<p>Lo que sabe sale de la propia web, en los dos idiomas: si cambia una página, el asistente cambia con ella, y las pruebas avisan si no coinciden.</p>
+		<p>Para que saliera barato, cada pregunta usa solo la parte del contenido que necesita. Y para que fuera seguro, filtra lo que escribe el visitante y lo que responde; lo probé con preguntas trampa.</p>
 	</div>
 	<ul class="cap-d">
-		<li>Sin RAG: la web entera en las instrucciones</li>
-		<li><b>2</b> partes del documento como mucho por pregunta</li>
+		<li>Sin RAG: la web entera en las instrucciones del modelo</li>
+		<li><b>2</b> llamadas por pregunta: una elige el contexto y otra responde</li>
+		<li>Entrada y salida filtradas</li>
 	</ul>
 	<div class="mg-st st-chat">
 		<figure>
 			<Ventana url={home + 'recursos'} title={name}><div class="mg-pic mg-chat">
 				<img src={img + 'recursos.webp'} width="1216" height="768" {...lazy('(min-width: 900px) 56vw, 90vw')} alt="" />
 				<img class="mg-chat-p" src={img + 'recursos-chat.webp'} width="1216" height="768" {...lazy('(min-width: 900px) 56vw, 90vw')} alt="El chat «Precisas axuda?» abierto a la derecha de la página «Recursos e materiais de axuda», con tres preguntas de ejemplo, el campo «Escribe aquí as túas dúbidas…» y un aviso de que es un asistente automático que puede equivocarse." />
-				<i class="mg-cv" style="left:71%;top:27.4%;width:11.9%;--d:0"></i><i class="mg-cv" style="left:83.1%;top:27.4%;width:14.4%;--d:1"></i><i class="mg-cv" style="left:71%;top:33.4%;width:11.9%;--d:2"></i>
 				<svg class="mg-cur" style="left:94.2%;top:93.7%" viewBox="0 0 14 21" set:html={cursor} />
 			</div></Ventana>
 			<figcaption>El chat abierto sobre <code>/recursos</code>, con preguntas de ejemplo para empezar.</figcaption>
@@ -161,8 +150,8 @@ const cursor = '<path d="M1 1v16.5l4-3.9 2.7 6.2 2.8-1.2-2.7-6.1H13z" fill="#fff
 <section class="cap c-idi">
 	<div class="cap-x">
 		<H>Gallego por defecto, no para siempre</H>
-		<p>La web abre en gallego. Solo si el primer idioma del navegador es el castellano, la entrada manda a la versión en castellano. Esa redirección es un 302 y no un 301 a propósito: un 301 el navegador lo guarda para siempre, y quien entrase una vez desde un ordenador en castellano se quedaría ahí aunque luego cambiara de idioma.</p>
-		<p>A mano se cambia con el globo de la cabecera, y te lleva a la misma página en el otro idioma, no a la portada: si estás en «Son cliente» y pulsas Castellano, sigues en «Soy cliente». En Chrome y Edge, al pasar el ratón por encima, el navegador ya va preparando esa página.</p>
+		<p>La web abre en gallego, salvo que el navegador esté en castellano. Y esa elección no se queda grabada: si alguien cambia el idioma de su navegador, la web lo respeta en la siguiente visita.</p>
+		<p>El globo de la cabecera cambia de idioma sin perderte: si estás en «Son cliente» y pulsas Castellano, pasas a «Soy cliente», no vuelves a la portada.</p>
 	</div>
 	<ul class="cap-d">
 		<li>Castellano solo si el navegador empieza por <code>es</code></li>
@@ -180,9 +169,26 @@ const cursor = '<path d="M1 1v16.5l4-3.9 2.7 6.2 2.8-1.2-2.7-6.1H13z" fill="#fff
 	</div>
 </section>
 
+<section class="cap r c-res">
+	<div class="cap-x">
+		<H>Resultado</H>
+		<p>En 14 días de trabajo la web estaba terminada, y cuatro días después, publicada en <a href="https://mercadosgalegos.gal">mercadosgalegos.gal</a>: 14 páginas en cada idioma, los 95 mercados en el mapa y un asistente que responde en gallego y en castellano.</p>
+		<p>Lo que me llevo: una prueba no vale hasta que la he visto fallar, un efecto no está acabado hasta que lo he usado como lo usaría el visitante, y cuando falta un dato, se pregunta, no se inventa.</p>
+	</div>
+	<ul class="cap-d">
+		<li><b>14</b> páginas por idioma</li>
+		<li><b>14</b> días de trabajo, del 20 de octubre al 9 de noviembre</li>
+		<li>Publicada el 13 de noviembre</li>
+	</ul>
+	<div class="mg-st">
+		<figure>
+			<Ventana url={home + 'formacion'} title={name}><img {...xl('formacion')} {...lazy('(min-width: 900px) 56vw, 90vw')} alt="Página «Formación»: la cabecera azul con los logos y el menú, el titular «Formación» con la entradilla «Píldoras curtas e vídeos para mellorar o teu posto», el botón «Ver os cursos» y dos fotos, de manzanas y de pan." /></Ventana>
+			<figcaption>«Formación», otra de las doce páginas que diseñé a partir del PDF.</figcaption>
+		</figure>
+	</div>
+</section>
+
 <div class="mg-fin">
-	<p class="mg-res">Publicada en mercadosgalegos.gal en menos de un mes: 95 mercados, dos idiomas y asistente integrado.</p>
-	<div class="mg-min" aria-hidden="true"><Ventana url={home + 'formacion'} title={name}><img {...xl('formacion')} {...lazy('(min-width: 900px) 76vw, 92vw')} alt="" /></Ventana></div>
 	<div class="mg-bar">
 		<span class="mg-tab" aria-hidden="true"><i class="bw-ico"></i>{name}</span>
 		<a href="https://mercadosgalegos.gal">mercadosgalegos.gal ↗</a>
