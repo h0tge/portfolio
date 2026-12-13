@@ -45,9 +45,9 @@ a:active { opacity: .8; }
 main[tabindex]:focus { outline: none; }
 
 /* La ventana del caso: la página /proyectos/<slug> y la lectura a toda pantalla desde el escritorio 3D. */
-.case { min-height: 100svh; display: flex; flex-direction: column; background: var(--ground); }
+.case { min-height: 100svh; display: flex; flex-direction: column; overflow-x: clip; background: var(--ground); }
 .case-bar { position: sticky; top: 0; z-index: 3; display: flex; align-items: center; gap: 8px; height: 44px; flex: none; padding: 0 8px 0 var(--gutter); background: var(--tb, linear-gradient(#3a78e0, var(--curtain))); color: var(--tb-ink, #fff); font: 700 1rem var(--f); border-radius: 6px 6px 0 0; } /* por encima del titular de la portada del caso (.mg-txt, z-index 2), que si no pasaba sobre la barra al bajar */
-.case-bar span { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.case-bar span { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .case-bar button, .case-bar a { display: grid; place-items: center; width: 36px; height: 30px; padding: 0; border: 1px solid var(--c-bb, rgba(255,255,255,.6)); border-radius: 3px; background: rgba(255,255,255,.1); color: var(--tb-ink, #fff); font: 700 18px var(--f); text-decoration: none; cursor: pointer; }
 /* el mismo relleno que «Entrar» (.sel), en blanco sobre la barra azul; la × se llena de un rojo más hondo */
 .case-bar :is(a, button) { isolation: isolate; transition: color .2s .05s; }

@@ -620,9 +620,9 @@ const description = 'Creo herramientas, desarrollo webs y las dejo publicadas.';
 			.os-menu.sheet .m-foot { padding: 8px 12px; }
 			.os-menu.sheet .m-foot [role="menuitem"] { height: 44px; font-size: 16px; }
 			/* lectura a toda la ventana (maximizar): el azul cubre la vista cuando la cámara llega a la pantalla y la ventana del caso se enciende */
-			.reader { position: fixed; inset: 0; z-index: 10; overflow: auto; overscroll-behavior: contain; background: var(--curtain); opacity: 0; visibility: hidden; transition: opacity .3s var(--ease), visibility 0s .3s; }
+			.reader { position: fixed; inset: 0; z-index: 10; overflow-y: auto; overflow-x: clip; overscroll-behavior: contain; background: var(--curtain); opacity: 0; visibility: hidden; transition: opacity .3s var(--ease), visibility 0s .3s; }
 			.reader.on { opacity: 1; visibility: visible; transition: opacity .35s var(--ease) .45s; }
-			.reader.on .case { animation: encender .4s var(--ease) .8s both; }
+			.reader.on .case { animation: encender .4s var(--ease) .8s backwards; }
 		</style>
 	</body>
 </html>
